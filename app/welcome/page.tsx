@@ -22,7 +22,7 @@ import { cn } from "@/lib/cn";
 import { currentUser } from "@/lib/server/session";
 
 export const metadata: Metadata = {
-  title: "Margin: shared documents your team can trust",
+  title: { absolute: "Margin — shared documents your team can trust" },
   description: "Write together, bring in your files, share with intent, and never lose a word.",
 };
 

@@ -5,8 +5,8 @@
 | | |
 |---|---|
 | Live product | https://margin-docs-one.vercel.app |
-| Source code | https://github.com/cycli-city/collab-docs (also in this folder) |
-| Walkthrough video | In [VIDEO_URL.txt](VIDEO_URL.txt) |
+| Source code | https://github.com/cycli-city/collab-docs |
+| Walkthrough video | In `VIDEO_URL.txt` |
 
 ## Test accounts
 
@@ -24,17 +24,22 @@ Ben in a private window. You can also create a fresh account on the sign-up page
 
 ## What's included
 
-| Item | Where |
+Everything is in the Google Drive folder, and the source code is also on GitHub.
+
+| Item | In the Drive folder |
 |---|---|
-| Source code | The whole repository |
-| README, with local setup and run instructions | [README.md](README.md) |
-| Architecture note: priorities, data model, decisions and their costs | [docs/architecture.md](docs/architecture.md) |
-| AI workflow note | [docs/ai-workflow.md](docs/ai-workflow.md) |
-| This file | SUBMISSION.md |
-| Walkthrough video link | [VIDEO_URL.txt](VIDEO_URL.txt) |
-| Screenshots | [docs/images/](docs/images) |
-| Automated tests | `tests/` (169 unit and integration tests), `e2e/` (32 browser tests) |
-| CI | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
+| Source code | `margin-source.zip`: the repository at the submitted commit. Also at https://github.com/cycli-city/collab-docs |
+| README, with local setup and run instructions | `README.md` |
+| Architecture note: priorities, data model, decisions and their costs | `architecture.md` |
+| AI workflow note | `ai-workflow.md` |
+| This file | `SUBMISSION.md` |
+| Live product URL | `LIVE_URL.txt`: https://margin-docs-one.vercel.app |
+| Walkthrough video URL | `VIDEO_URL.txt` |
+| Screenshots | `Screenshots/` (no extra setup steps are needed; the demo accounts work with one click) |
+| Readable copies | `Readable copies (Google Docs)/`: the same three notes as Google Docs |
+
+Inside the source code: `tests/` (169 unit and integration tests), `e2e/` (32 browser tests), and CI
+in `.github/workflows/ci.yml`.
 
 ## Requirements, and where they're met
 
@@ -49,8 +54,8 @@ Ben in a private window. You can also create a fresh account on the sign-up page
 | A working deployment | Done | See the live product link above |
 | Validation and error handling | Done | zod on every input, the schema check on every save, clear messages throughout, retries when offline |
 | At least one meaningful automated test | Done | 201 in all, including the full permission matrix and multi-person browser tests |
-| Architecture note | Done | [docs/architecture.md](docs/architecture.md) |
-| AI workflow note | Done | [docs/ai-workflow.md](docs/ai-workflow.md) |
+| Architecture note | Done | `architecture.md` |
+| AI workflow note | Done | `ai-workflow.md` |
 
 **Optional stretch: all five are done.**
 
@@ -65,13 +70,13 @@ Ben in a private window. You can also create a fresh account on the sign-up page
 **Beyond the brief: an AI writing assistant** (it's an AI-native role). Rewrite a selection, or
 summarise a document, on Groq's free tier. It only suggests, and the person accepts, edits or
 discards. Each person gets a daily allowance, and requests fall back between models when one is
-busy. See [decision 7](docs/architecture.md#7-the-ai-writing-assistant-suggests-people-decide).
+busy. See [decision 7](https://github.com/cycli-city/collab-docs/blob/main/docs/architecture.md#7-the-ai-writing-assistant-suggests-people-decide).
 
 ## What's incomplete or left out
 
 - **Real-time co-editing.** Edits from others appear within about 5 seconds, and simultaneous saves
   are caught and resolved by choice, not merged. This was a deliberate cut, with the reasoning in
-  [the architecture note](docs/architecture.md#5-polling-not-websockets).
+  [the architecture note](https://github.com/cycli-city/collab-docs/blob/main/docs/architecture.md#5-polling-not-websockets).
 - **Suggestion mode (tracked changes), images and tables** aren't built. Comments have no
   notifications or @mentions yet.
 - **Sharing needs an existing account.** There are no email invites yet.

@@ -1,0 +1,4 @@
+Live product: https://margin-docs-one.vercel.app
+
+Demo accounts (one click on the sign-in page, or password "margin-demo"):
+ava@example.com (owner), ben@example.com (editor), chloe@example.com (viewer)

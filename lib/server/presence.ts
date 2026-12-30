@@ -8,6 +8,7 @@ import { documents, presence, presenceMode, type PresenceMode, users } from "@/l
 import { PRESENCE_TIMEOUT_SECONDS } from "@/lib/presence-timing";
 
 import { can, requireAccess } from "./access";
+import { commentsStamp } from "./comments";
 
 /**
  * Presence without a socket: each open editor checks in every few seconds. The same request
@@ -27,6 +28,8 @@ export type PresenceSnapshot = {
   title: string;
   updatedAt: string;
   updatedBy: { name: string } | null;
+  /** Changes whenever a comment is added, resolved or removed. */
+  comments: string;
 };
 
 const editor = alias(users, "editor");
@@ -46,7 +49,7 @@ export async function heartbeat(
       target: [presence.documentId, presence.userId],
       set: { mode, lastSeenAt: sql`now()` },
     });
-  const [people, [doc]] = await Promise.all([
+  const [people, [doc], stamp] = await Promise.all([
     db
       .select({ id: users.id, name: users.name, mode: presence.mode })
       .from(presence)
@@ -69,6 +72,7 @@ export async function heartbeat(
       .from(documents)
       .leftJoin(editor, eq(editor.id, documents.updatedBy))
       .where(eq(documents.id, documentId)),
+    commentsStamp(db, documentId),
   ]);
   return {
     people,
@@ -76,6 +80,7 @@ export async function heartbeat(
     title: doc!.title,
     updatedAt: doc!.updatedAt.toISOString(),
     updatedBy: doc!.updatedByName ? { name: doc!.updatedByName } : null,
+    comments: stamp,
   };
 }
 

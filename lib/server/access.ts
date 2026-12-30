@@ -14,6 +14,7 @@ export { type Action, can, type Role } from "@/lib/access-rules";
 
 const DENIED: Record<Exclude<Action, "read">, string> = {
   edit: "You can view this document but not edit it. Ask the owner for edit access.",
+  comment: "You can read comments here, but only people who can edit can comment.",
   share: "Only the owner can change who has access to this document.",
   delete: "Only the owner can delete this document.",
 };

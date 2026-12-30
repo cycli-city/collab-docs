@@ -28,6 +28,10 @@
   --bad: #b42318;
   --bad-soft: #fcebe9;
   --ok: #1f7a43;
+  /* Comment highlights: amber, so they never read as a link or an action. */
+  --comment: #fcefc7;
+  --comment-strong: #f8dc8a;
+  --comment-line: #c9900f;
   --page-shadow: 0 1px 2px rgb(27 28 31 / 0.06), 0 8px 24px -12px rgb(27 28 31 / 0.18);
 }
 
@@ -52,6 +56,9 @@
     --bad: #f4978e;
     --bad-soft: #3b1916;
     --ok: #74cf95;
+    --comment: #3b2f12;
+    --comment-strong: #5c4615;
+    --comment-line: #d9a540;
     --page-shadow: 0 0 0 1px var(--line), 0 12px 32px -16px rgb(0 0 0 / 0.6);
   }
 }
@@ -229,6 +236,17 @@
   pointer-events: none;
   float: left;
   height: 0;
+}
+
+.doc .comment-anchor {
+  border-radius: 2px;
+  transition: background-color 120ms;
+}
+@media print {
+  .doc .comment-anchor {
+    background: none !important;
+    box-shadow: none !important;
+  }
 }
 
 /* ---------- Print: just the document, as the browser's "Save as PDF" sees it ---------- */

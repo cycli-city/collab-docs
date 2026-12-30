@@ -32,9 +32,11 @@ You can also create your own account, which starts empty. Anyone can share with 
 2. Type in both windows at the same moment. The second save is refused rather than overwriting
    the first, and that person chooses which version to keep. Either way, the other version stays
    in **⋯ › Version history**, where it can be restored.
-3. Sign in as Chloe. The document is view-only, and that's enforced by the server, not just by a
-   hidden toolbar.
-4. On the home page, drop a `.docx` or `.md` file anywhere to make it a new document.
+3. Click the highlighted *one in five* to read Ben's comment, and reply. To start your own, select
+   a phrase and press Ctrl/⌘+Alt+M.
+4. Sign in as Chloe. The document is view-only, and that's enforced by the server, not just by a
+   hidden toolbar. She can read comments but not add them.
+5. On the home page, drop a `.docx` or `.md` file anywhere to make it a new document.
 
 ## What works
 
@@ -52,6 +54,10 @@ You can also create your own account, which starts empty. Anyone can share with 
 - **Working at the same time.** You see who else has the document open and whether they're
   typing. If you're not typing, other people's saves load on their own. A save made from an
   out-of-date copy is refused (409), and you choose between your version and theirs.
+- **Comments.** Select text and comment on it (Ctrl/⌘+Alt+M). People reply, resolve and
+  reopen, and can delete their own comments. The comment is attached to the words themselves, so
+  it moves with them as the text changes. If the words are deleted, the thread stays and says so.
+  Owners and editors comment, and viewers read along. New comments reach everyone within seconds.
 - **History.** Each person's editing session is one entry. Preview any entry, and restore it as a
   new version, so a restore can be undone too.
 - **Export.** Download as Markdown, or print and save as PDF from the browser.
@@ -63,8 +69,8 @@ You can also create your own account, which starts empty. Anyone can share with 
   usually break. Margin catches conflicts instead and never overwrites silently. The
   [architecture note](docs/architecture.md#5-polling-not-websockets) covers the tradeoff and how
   Yjs would slot in.
-- **Comments, suggestions, images and tables.** Each is its own project. Doing them shallowly
-  would have come at the expense of the core.
+- **Suggestion mode, images and tables.** Each is its own project. Doing them shallowly would
+  have come at the expense of the core.
 - **Invites for people without an account, password reset, single sign-on.** Sharing works with
   existing accounts, and anyone can sign up.
 
@@ -74,13 +80,15 @@ You can also create your own account, which starts empty. Anyone can share with 
 |---|---|
 | ![Owned and shared documents, with roles](docs/images/home.png) | ![A save conflict: the person chooses, nothing is overwritten](docs/images/conflict.png) |
 | *Documents you own and documents shared with you, with your role on each* | *Two people saved at once. The second sees both choices, and nothing is lost.* |
-| ![Sharing with an editor and a viewer](docs/images/share.png) | ![Version history, with preview and restore](docs/images/history.png) |
-| *Share by email as Can edit or Can view* | *Version history: preview any session, and restore it* |
+| ![Comments attached to the words they're about](docs/images/comments.png) | ![Version history, with preview and restore](docs/images/history.png) |
+| *Comments attached to the words, with replies and resolve* | *Version history: preview any session, and restore it* |
+| ![Sharing with an editor and a viewer](docs/images/share.png) | ![Sign-in, with one-click demo accounts](docs/images/sign-in-dark.png) |
+| *Share by email as Can edit or Can view* | *One-click demo accounts, shown in dark mode* |
 
 <p>
   <img src="docs/images/phone-home.png" alt="The document list on a phone" width="260">
   <img src="docs/images/phone-editor.png" alt="The editor on a phone" width="260">
-  <img src="docs/images/sign-in-dark.png" alt="Sign-in in dark mode, with one-click demo accounts" width="520">
+  <img src="docs/images/phone-comments.png" alt="Comments on a phone" width="260">
 </p>
 
 ## Run it locally
@@ -102,19 +110,20 @@ To use your own Postgres instead, set `DATABASE_URL`, then run `npm run db:migra
 ## Tests
 
 ```bash
-npm test         # 124 unit and integration tests, about 6 seconds
-npm run e2e      # 27 browser tests on a production build: desktop and phone, about 40 seconds
+npm test         # 153 unit and integration tests, about 6 seconds
+npm run e2e      # 29 browser tests on a production build: desktop and phone, about 40 seconds
 npm run lint && npm run typecheck
 ```
 
 - **Integration tests** run the services against a real Postgres (in-memory PGlite, with the real
-  migrations). They cover the whole permission model as a matrix (four roles × 11 actions),
+  migrations). They cover the whole permission model as a matrix (four roles × 15 actions),
   conflict detection including two saves racing, version history, sign-in throttling, and import
   of real Word files built in the test.
 - **The autosave state machine** is tested on its own, with fake timers: debouncing, edits during
   a save, conflicts, retries with backoff, and the offline case.
 - **Browser tests** sign in as several people at once in separate browsers. They check sharing
-  from each side, live updates, a forced save conflict, import and export, and keyboard use.
+  from each side, live updates, a forced save conflict, a comment thread passed between three
+  people, import and export, and keyboard use.
   Every screen is checked with axe (WCAG 2.2 AA) in light and dark mode, with no sideways
   scrolling on a phone.
 - **CI** runs all of it on every push, with the browser tests against a real Postgres service.
@@ -138,7 +147,7 @@ site that errors.
 app/                 Pages and the API (app/api/*, one folder per resource)
 components/          UI: editor/, home/, auth/, and shared ui/ primitives
 lib/access-rules.ts  Who may do what, as one table
-lib/server/          Services: auth, access, documents, sharing, versions, presence, import
+lib/server/          Services: auth, access, documents, sharing, comments, versions, presence, import
 lib/editor/          The document schema, shared by the editor, the server check, import and export
 lib/client/          The browser's API client and the autosave state machine
 lib/db/              Schema, connection (Postgres or PGlite) and demo data

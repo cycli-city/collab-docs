@@ -1,6 +1,7 @@
 "use client";
 
 import { Placeholder } from "@tiptap/extensions";
+import type { Node as PMNode } from "@tiptap/pm/model";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";
 import {
   ArrowLeft,
@@ -8,6 +9,7 @@ import {
   Eye,
   History,
   LogOut,
+  MessageSquare,
   MoreHorizontal,
   Printer,
   Trash2,
@@ -15,12 +17,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { RoleBadge } from "@/components/people";
 import { RelativeTime } from "@/components/relative-time";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/ui/confirm";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -33,6 +36,7 @@ import { can } from "@/lib/access-rules";
 import type { DocumentDetail } from "@/lib/server/documents";
 import type { PresenceSnapshot } from "@/lib/server/presence";
 
+import { CommentsPanel, type Draft } from "./comments-panel";
 import { ConflictBanner } from "./conflict-banner";
 import { HistoryDialog } from "./history-dialog";
 import { PresenceStack } from "./presence-stack";
@@ -41,6 +45,7 @@ import { ShareDialog } from "./share-dialog";
 import { TitleField, type TitleFieldHandle } from "./title-field";
 import { EditorToolbar } from "./toolbar";
 import { useAutosave } from "./use-autosave";
+import { useComments } from "./use-comments";
 import { usePresence } from "./use-presence";
 
 /** Counted as "editing" for others for this long after the last keystroke. */
@@ -61,6 +66,20 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
   const reloading = useRef(false);
   /** Set when Enter in the title comes before the editor exists; honoured once it does. */
   const focusWhenReady = useRef(false);
+  const canComment = can(initial.role, "comment");
+  const comments = useComments(initial.id);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [activeThread, setActiveThread] = useState<string | null>(null);
+  const [anchoredIds, setAnchoredIds] = useState<string[]>([]);
+  /** A comment being written, and the stretch of text it will be attached to. */
+  const [draft, setDraft] = useState<(Draft & { from: number; to: number }) | null>(null);
+  const draftRef = useRef(draft);
+  useEffect(() => {
+    draftRef.current = draft;
+  });
+  /** Clicks on highlighted text open their thread; a ref, because the editor is created once. */
+  const onAnchorClick = useRef<(ids: string[]) => void>(() => {});
+  const wide = useMediaQuery("(min-width: 1024px)");
 
   const { autosave, state } = useAutosave(initial.id, initial);
 
@@ -82,9 +101,19 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
         "aria-label": "Document text",
         ...(canEdit ? {} : { "aria-readonly": "true" }),
       },
+      handleClick: (view, pos) => {
+        const ids = view.state.doc
+          .resolve(pos)
+          .marks()
+          .filter((mark) => mark.type.name === "comment")
+          .map((mark) => mark.attrs.threadId as string);
+        if (ids.length > 0) onAnchorClick.current(ids);
+        return false;
+      },
     },
     onCreate: ({ editor: e }) => {
       setWords(countWords(e.state.doc.textBetween(0, e.state.doc.content.size, " ", " ")));
+      setAnchoredIds((prev) => sameList(prev, anchorsIn(e.state.doc)));
       if (focusWhenReady.current) {
         focusWhenReady.current = false;
         focusStart(e);
@@ -92,6 +121,7 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
     },
     onUpdate: ({ editor: e, transaction }) => {
       setWords(countWords(e.state.doc.textBetween(0, e.state.doc.content.size, " ", " ")));
+      setAnchoredIds((prev) => sameList(prev, anchorsIn(e.state.doc)));
       // Content set from the server (reloads, restores) is already saved.
       if (transaction.getMeta("fromServer")) return;
       lastKeystroke.current = Date.now();
@@ -117,6 +147,7 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
       const size = editor.state.doc.content.size;
       if (editor.isFocused) editor.commands.setTextSelection({ from: Math.min(from, size), to: Math.min(to, size) });
       setWords(countWords(editor.state.doc.textBetween(0, size, " ", " ")));
+      setAnchoredIds((prev) => sameList(prev, anchorsIn(editor.state.doc)));
     },
     [editor],
   );
@@ -127,6 +158,9 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
       if (!titleRef.current?.isEditing() && snapshot.title !== title) {
         titleRef.current?.setFromServer(snapshot.title, snapshot.updatedAt);
       }
+      comments.sync(snapshot.comments);
+      // While a comment is being written its anchor is a position in this text; hold reloads.
+      if (draftRef.current) return;
       if (snapshot.revision <= autosave.snapshot.revision || autosave.hasUnsavedChanges || reloading.current) return;
       reloading.current = true;
       try {
@@ -145,8 +179,75 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
         reloading.current = false;
       }
     },
-    [autosave, initial.id, me.name, showServerContent, title],
+    [autosave, comments, initial.id, me.name, showServerContent, title],
   );
+
+  // Keep the draft's range on the same words while the person edits elsewhere in the text.
+  useEffect(() => {
+    if (!editor) return;
+    const onTransaction = ({ transaction }: { transaction: { docChanged: boolean; mapping: { map: (pos: number, assoc?: number) => number } } }) => {
+      const current = draftRef.current;
+      if (!current || !transaction.docChanged) return;
+      setDraft({ ...current, from: transaction.mapping.map(current.from, 1), to: transaction.mapping.map(current.to, -1) });
+    };
+    editor.on("transaction", onTransaction);
+    return () => {
+      editor.off("transaction", onTransaction);
+    };
+  }, [editor]);
+
+  const startComment = useCallback(() => {
+    if (!editor || !canComment) return;
+    const { from, to, empty } = editor.state.selection;
+    const quote = editor.state.doc.textBetween(from, to, " ").trim();
+    if (empty || !quote) {
+      toast("Select the words you want to comment on first.");
+      return;
+    }
+    setDraft({ quote: quote.slice(0, 500), from, to });
+    setActiveThread(null);
+    setCommentsOpen(true);
+  }, [editor, canComment]);
+
+  async function submitDraft(body: string): Promise<boolean> {
+    if (!editor || !draft) return false;
+    const { from, to } = draft;
+    if (to <= from || editor.state.doc.textBetween(from, to, " ").trim() === "") {
+      toast.error("The words you selected are gone. Select them again to comment.");
+      setDraft(null);
+      return false;
+    }
+    const threadId = crypto.randomUUID();
+    if (!(await comments.create(threadId, draft.quote, body))) return false;
+    // The anchor goes into the text like any edit, so it saves (and conflicts) the usual way.
+    editor.chain().setTextSelection({ from, to }).setMark("comment", { threadId }).setTextSelection(to).run();
+    setDraft(null);
+    setActiveThread(threadId);
+    return true;
+  }
+
+  /** Scrolls the text to a thread's words and selects them. */
+  const jumpTo = useCallback(
+    (threadId: string) => {
+      if (!editor) return;
+      const range = anchorRange(editor.state.doc, threadId);
+      if (!range) return;
+      editor.commands.setTextSelection(range);
+      editor.view.dom
+        .querySelector(`[data-thread-id="${threadId}"]`)
+        ?.scrollIntoView({ block: "center", behavior: "smooth" });
+    },
+    [editor],
+  );
+
+  useEffect(() => {
+    onAnchorClick.current = (ids) => {
+      const open = comments.threads?.find((t) => ids.includes(t.id) && !t.resolvedAt);
+      if (!open) return;
+      setActiveThread(open.id);
+      setCommentsOpen(true);
+    };
+  });
 
   const people = usePresence(
     initial.id,
@@ -166,6 +267,11 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
   // Ctrl/Cmd+S saves now instead of opening the browser's "save page" dialog.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.altKey && e.code === "KeyM") {
+        e.preventDefault();
+        startComment();
+        return;
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
         if (!canEdit) return;
@@ -176,7 +282,7 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [autosave, canEdit]);
+  }, [autosave, canEdit, startComment]);
 
   // Losing edit access mid-session (the owner changed the role) makes the editor read-only.
   useEffect(() => {
@@ -209,6 +315,27 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
       throw e;
     }
   }
+
+  // A function, not a component: a component defined here would be new on every render and
+  // would throw away a half-written comment.
+  const commentsPanel = (inSheet: boolean) => (
+    <CommentsPanel
+      inSheet={inSheet}
+      comments={comments}
+      anchoredIds={anchoredIds}
+      activeId={activeThread}
+      onActivate={setActiveThread}
+      onJump={jumpTo}
+      canComment={canComment}
+      draft={draft}
+      onSubmitDraft={submitDraft}
+      onCancelDraft={() => setDraft(null)}
+      onClose={() => {
+        setCommentsOpen(false);
+        setDraft(null);
+      }}
+    />
+  );
 
   if (lostAccess) {
     return (
@@ -261,6 +388,11 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
             ) : null}
           </div>
           <PresenceStack people={people} />
+          <CommentsButton
+            count={(comments.threads ?? []).filter((t) => !t.resolvedAt).length}
+            open={commentsOpen}
+            onClick={() => setCommentsOpen((v) => !v)}
+          />
           <Button variant={initial.role === "owner" ? "primary" : "secondary"} onClick={() => setDialog("share")} className="max-sm:px-2.5">
             <UserPlus aria-hidden />
             <span className="max-sm:sr-only">Share</span>
@@ -299,13 +431,14 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
         </div>
         {canEdit && editor ? (
           <div className="border-t border-line">
-            <EditorToolbar editor={editor} />
+            <EditorToolbar editor={editor} onComment={canComment ? startComment : undefined} />
           </div>
         ) : null}
       </header>
 
-      <main id="main" className="flex-1 px-2 py-4 sm:px-6 sm:py-10">
-        <div className="mx-auto w-full max-w-[52rem]">
+      <style>{highlightCss(comments.threads ?? [], activeThread)}</style>
+      <main id="main" className="flex flex-1 gap-6 px-2 py-4 sm:px-6 sm:py-10">
+        <div className="mx-auto w-full max-w-[52rem] min-w-0">
           {canEdit ? (
             <div className="mb-3 flex justify-end md:hidden" data-print="hide">
               <SaveStatus state={state} onRetry={() => (state.status === "failed" ? autosave.retry() : void autosave.flush())} />
@@ -350,7 +483,23 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
             </span>
           </footer>
         </div>
+        {commentsOpen && wide ? (
+          <aside
+            aria-label="Comments"
+            data-print="hide"
+            className="sticky top-32 h-[calc(100dvh-10rem)] w-80 shrink-0 overflow-hidden rounded-xl border border-line bg-panel shadow-xs"
+          >
+            {commentsPanel(false)}
+          </aside>
+        ) : null}
       </main>
+      {!wide ? (
+        <Dialog open={commentsOpen} onOpenChange={setCommentsOpen} title="Comments" size="lg">
+          <div className="flex h-[70dvh] min-h-0 flex-col border-t border-line">
+            {commentsPanel(true)}
+          </div>
+        </Dialog>
+      ) : null}
 
       <ShareDialog
         open={dialog === "share"}
@@ -395,6 +544,77 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
 function focusStart(editor: Editor) {
   editor.commands.setTextSelection(1);
   editor.view.focus();
+}
+
+function CommentsButton({ count, open, onClick }: { count: number; open: boolean; onClick: () => void }) {
+  return (
+    <Tooltip label={open ? "Hide comments" : "Show comments"}>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={open}
+        aria-label={`Comments, ${count} open`}
+        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm text-ink-2 hover:bg-sunk hover:text-ink aria-pressed:bg-sunk aria-pressed:text-ink"
+      >
+        <MessageSquare aria-hidden className="size-[18px]" />
+        {count > 0 ? <span className="min-w-4 text-[13px] font-medium tabular-nums">{count}</span> : null}
+      </button>
+    </Tooltip>
+  );
+}
+
+/** Highlights for open threads only; resolved threads keep their anchor but drop the colour. */
+function highlightCss(threads: { id: string; resolvedAt: string | null }[], activeId: string | null): string {
+  return threads
+    .filter((t) => !t.resolvedAt)
+    .map((t) => {
+      const strong = t.id === activeId;
+      // Thread ids are UUIDs, checked on the server, so they are safe inside a selector.
+      return `.doc .comment-anchor[data-thread-id="${t.id}"]{background:var(${strong ? "--comment-strong" : "--comment"});box-shadow:inset 0 -2px 0 var(--comment-line);cursor:pointer}`;
+    })
+    .join("\n");
+}
+
+/** Thread ids anchored in the text, in reading order. */
+function anchorsIn(doc: PMNode): string[] {
+  const ids: string[] = [];
+  doc.descendants((node) => {
+    for (const mark of node.marks) {
+      const id = mark.type.name === "comment" ? (mark.attrs.threadId as string) : null;
+      if (id && !ids.includes(id)) ids.push(id);
+    }
+  });
+  return ids;
+}
+
+/** Where a thread's words are, from the first to the last character it covers. */
+function anchorRange(doc: PMNode, threadId: string): { from: number; to: number } | null {
+  let from = -1;
+  let to = -1;
+  doc.descendants((node, pos) => {
+    if (node.isText && node.marks.some((m) => m.type.name === "comment" && m.attrs.threadId === threadId)) {
+      if (from === -1) from = pos;
+      to = pos + node.nodeSize;
+    }
+  });
+  return from === -1 ? null : { from, to };
+}
+
+/** Keeps the previous array when nothing changed, so React skips a render. */
+function sameList(prev: string[], next: string[]): string[] {
+  return prev.length === next.length && prev.every((id, i) => id === next[i]) ? prev : next;
+}
+
+function useMediaQuery(query: string): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const list = window.matchMedia(query);
+      list.addEventListener("change", onChange);
+      return () => list.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(query).matches,
+    () => true,
+  );
 }
 
 function countWords(text: string): number {

@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+
+import type { JSONContent } from "@tiptap/core";
 import { eq } from "drizzle-orm";
 
 import { excerptOf, parseContent } from "@/lib/editor/content";
@@ -5,7 +8,7 @@ import { markdownToJson } from "@/lib/editor/markdown";
 import { hashPassword } from "@/lib/server/password";
 
 import type { Database } from "./client";
-import { documents, documentShares, documentVersions, type ShareRole, users } from "./schema";
+import { comments, commentThreads, documents, documentShares, documentVersions, type ShareRole, users } from "./schema";
 
 /**
  * Demo accounts for reviewers. Between them they cover every state of the sharing model:
@@ -22,18 +25,29 @@ export const DEMO_USERS = [
 
 type Key = (typeof DEMO_USERS)[number]["key"];
 
+type DemoThread = { on: string; comments: [Key, string][] };
+
 const DEMO_DOCUMENTS: {
   owner: Key;
   title: string;
   daysAgo: number;
   shares: Partial<Record<Key, ShareRole>>;
   markdown: string;
+  /** A comment thread on the first text node that is exactly `on`. */
+  thread?: DemoThread;
 }[] = [
   {
     owner: "ava",
     title: "Patient intake redesign: product brief",
     daysAgo: 1,
     shares: { ben: "editor", chloe: "viewer" },
+    thread: {
+      on: "one in five",
+      comments: [
+        ["ben", "Is this from the October funnel report? Worth linking it here."],
+        ["ava", "Yes, I'll add the link before the review."],
+      ],
+    },
     markdown: `## Problem
 
 New patients spend a median of **14 minutes** on our intake form, and *one in five* abandons it before booking. Most of that time goes to questions we already know the answer to, or that only apply to a few people.
@@ -137,7 +151,10 @@ export async function seed(db: Database): Promise<void> {
     };
 
     for (const doc of DEMO_DOCUMENTS) {
-      const content = parseContent(markdownToJson(doc.markdown));
+      const threadId = doc.thread ? randomUUID() : null;
+      const json = markdownToJson(doc.markdown);
+      if (doc.thread && threadId) anchor(json, doc.thread.on, threadId);
+      const content = parseContent(json);
       const at = new Date(Date.now() - doc.daysAgo * 24 * 60 * 60 * 1000 - 45 * 60 * 1000);
       const ownerId = idOf(doc.owner);
       const [row] = await tx
@@ -162,6 +179,24 @@ export async function seed(db: Database): Promise<void> {
         createdAt: at,
         updatedAt: at,
       });
+      if (doc.thread && threadId) {
+        await tx.insert(commentThreads).values({
+          id: threadId,
+          documentId: row!.id,
+          quote: doc.thread.on,
+          createdBy: idOf(doc.thread.comments[0]![0]),
+          createdAt: at,
+          updatedAt: at,
+        });
+        await tx.insert(comments).values(
+          doc.thread.comments.map(([key, body], i) => ({
+            threadId,
+            authorId: idOf(key),
+            body,
+            createdAt: new Date(at.getTime() + (i + 1) * 20 * 60 * 1000),
+          })),
+        );
+      }
       const shares = Object.entries(doc.shares) as [Key, ShareRole][];
       if (shares.length > 0) {
         await tx.insert(documentShares).values(
@@ -170,4 +205,13 @@ export async function seed(db: Database): Promise<void> {
       }
     }
   });
+}
+
+/** Adds a comment anchor to the first text node whose text is exactly `text`. */
+function anchor(node: JSONContent, text: string, threadId: string): boolean {
+  if (node.type === "text" && node.text === text) {
+    node.marks = [...(node.marks ?? []), { type: "comment", attrs: { threadId } }];
+    return true;
+  }
+  return (node.content ?? []).some((child) => anchor(child, text, threadId));
 }

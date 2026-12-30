@@ -1,6 +1,6 @@
 import type { JSONContent } from "@tiptap/core";
 
-import { ContentError, type DocContent, extractText, parseContent } from "@/lib/editor/content";
+import { ContentError, type DocContent, extractText, parseContent, withoutMark } from "@/lib/editor/content";
 import { documentExtensions } from "@/lib/editor/extensions";
 import { markdownToJson } from "@/lib/editor/markdown";
 import { ACCEPTED_EXTENSIONS, extensionOf, MAX_IMPORT_BYTES } from "@/lib/import-formats";
@@ -58,7 +58,8 @@ export async function convertFile(file: {
   }
   let content: DocContent;
   try {
-    content = parseContent(json);
+    // Comments belong to a document's threads; a file can't bring its own anchors in.
+    content = parseContent(withoutMark(json, "comment"));
   } catch (error) {
     if (error instanceof ContentError) {
       throw new ImportError(`"${file.name}" couldn't be converted: ${error.message}`);

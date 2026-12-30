@@ -119,6 +119,39 @@ export const documentVersions = pgTable(
   (t) => [index().on(t.documentId, t.updatedAt.desc())],
 );
 
+export const commentThreads = pgTable(
+  "comment_threads",
+  {
+    /** Chosen by the browser, so the anchor can be placed in the text as the thread is made. */
+    id: uuid().primaryKey(),
+    documentId: uuid()
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    /** The words commented on, as they were, for when the text has since changed or gone. */
+    quote: text().notNull(),
+    createdBy: uuid().references(() => users.id, { onDelete: "set null" }),
+    resolvedAt: timestamp({ withTimezone: true }),
+    resolvedBy: uuid().references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: createdAt(),
+  },
+  (t) => [index().on(t.documentId)],
+);
+
+export const comments = pgTable(
+  "comments",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    threadId: uuid()
+      .notNull()
+      .references(() => commentThreads.id, { onDelete: "cascade" }),
+    authorId: uuid().references(() => users.id, { onDelete: "set null" }),
+    body: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.threadId, t.createdAt)],
+);
+
 export const presenceMode = pgEnum("presence_mode", ["viewing", "editing"]);
 
 export const presence = pgTable(

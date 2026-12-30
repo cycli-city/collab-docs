@@ -15,6 +15,13 @@
       "when": 1798624372739,
       "tag": "0001_sign_in_failures",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798625881186,
+      "tag": "0002_comments",
+      "breakpoints": true
     }
   ]
 }

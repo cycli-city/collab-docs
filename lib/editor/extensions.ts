@@ -1,6 +1,8 @@
 import type { Extensions } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 
+import { CommentMark } from "./comment-mark";
+
 /**
  * The document schema. The browser editor, the server's save check, the importers and the
  * Markdown export all build on this one list, so they can never disagree about what a
@@ -20,6 +22,7 @@ export const documentExtensions: Extensions = [
     dropcursor: false,
     gapcursor: false,
   }),
+  CommentMark,
 ];
 
 export const SAFE_LINK_PROTOCOLS = ["http:", "https:", "mailto:"] as const;

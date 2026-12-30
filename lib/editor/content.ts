@@ -46,9 +46,41 @@ export function parseContent(input: unknown): DocContent {
       if (mark.type.name === "link" && !isSafeHref(mark.attrs.href as unknown)) {
         throw new ContentError("Links must start with http, https or mailto.");
       }
+      if (mark.type.name === "comment" && !UUID.test(String(mark.attrs.threadId))) {
+        throw new ContentError("A comment anchor is malformed.");
+      }
     }
   });
   return node.toJSON() as DocContent;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A copy of the document without one kind of mark, e.g. comment anchors on an import. */
+export function withoutMark(doc: JSONContent, markName: string): JSONContent {
+  const strip = (node: JSONContent): JSONContent => {
+    const marks = node.marks?.filter((mark) => mark.type !== markName);
+    return {
+      ...node,
+      ...(node.marks ? { marks: marks?.length ? marks : undefined } : {}),
+      ...(node.content ? { content: node.content.map(strip) } : {}),
+    };
+  };
+  return strip(doc);
+}
+
+/** The ids of comment threads anchored in the document, in reading order. */
+export function anchoredThreadIds(doc: JSONContent): string[] {
+  const ids: string[] = [];
+  const walk = (node: JSONContent) => {
+    for (const mark of node.marks ?? []) {
+      const id = mark.type === "comment" ? (mark.attrs?.threadId as string | undefined) : undefined;
+      if (id && !ids.includes(id)) ids.push(id);
+    }
+    node.content?.forEach(walk);
+  };
+  walk(doc);
+  return ids;
 }
 
 export function isSafeHref(href: unknown): boolean {

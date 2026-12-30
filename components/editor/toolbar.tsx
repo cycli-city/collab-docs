@@ -8,6 +8,7 @@ import {
   Italic,
   Link2,
   List,
+  MessageSquarePlus,
   ListOrdered,
   Quote,
   Redo2,
@@ -43,7 +44,7 @@ type Block = "paragraph" | "h1" | "h2" | "h3";
  * The formatting toolbar. Radix Toolbar gives it one tab stop with arrow-key movement, and
  * toggles report their state as aria-pressed, so it reads correctly in a screen reader.
  */
-export function EditorToolbar({ editor }: { editor: Editor }) {
+export function EditorToolbar({ editor, onComment }: { editor: Editor; onComment?: () => void }) {
   const shortcut = useShortcut();
   const state = useEditorState({
     editor,
@@ -64,6 +65,7 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
           : e.isActive("heading", { level: 3 })
             ? "h3"
             : "paragraph") as Block,
+      empty: e.state.selection.empty,
       canUndo: e.can().undo(),
       canRedo: e.can().redo(),
     }),
@@ -140,10 +142,30 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
       <LinkButton editor={editor} active={state.link} shortcut={shortcut("K")} />
       <Item
         label="Clear formatting"
-        onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
+        // Formatting only: links stay, and so do comment anchors, which unsetAllMarks would drop.
+        onClick={() =>
+          editor
+            .chain()
+            .focus()
+            .unsetMark("bold")
+            .unsetMark("italic")
+            .unsetMark("underline")
+            .unsetMark("strike")
+            .unsetMark("code")
+            .clearNodes()
+            .run()
+        }
       >
         <RemoveFormatting />
       </Item>
+      {onComment ? (
+        <>
+          <Divider />
+          <Item label="Comment" shortcut={shortcut("M", false, true)} onClick={onComment} disabled={state.empty}>
+            <MessageSquarePlus />
+          </Item>
+        </>
+      ) : null}
     </T.Root>
   );
 }

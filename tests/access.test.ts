@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { beforeAll, describe, expect, it } from "vitest";
 
 import type { Database } from "@/lib/db/client";
@@ -11,6 +13,7 @@ import {
 } from "@/lib/server/documents";
 import { AppError } from "@/lib/server/errors";
 import { heartbeat } from "@/lib/server/presence";
+import { createThread, listThreads, reply, setResolved } from "@/lib/server/comments";
 import { changeRole, listAccess, removeAccess, shareDocument } from "@/lib/server/sharing";
 import { listVersions, restoreVersion } from "@/lib/server/versions";
 
@@ -68,6 +71,18 @@ const actions: Record<string, (actor: string, d: Awaited<ReturnType<typeof share
     const [, older] = await listVersions(db, people.owner.id, d.id);
     return restoreVersion(db, a, d.id, (older ?? (await listVersions(db, people.owner.id, d.id))[0]!).id);
   },
+  "read comments": (a, d) => listThreads(db, a, d.id),
+  "start a comment thread": (a, d) => createThread(db, a, d.id, { threadId: randomUUID(), quote: "v1", body: "Hm?" }),
+  "reply to a comment": async (a, d) => {
+    const threadId = randomUUID();
+    await createThread(db, people.owner.id, d.id, { threadId, quote: "v1", body: "Thoughts?" });
+    return reply(db, a, d.id, threadId, { body: "Agreed" });
+  },
+  "resolve a thread": async (a, d) => {
+    const threadId = randomUUID();
+    await createThread(db, people.owner.id, d.id, { threadId, quote: "v1", body: "Fix this" });
+    return setResolved(db, a, d.id, threadId, true);
+  },
   share: (a, d) => shareDocument(db, a, d.id, { email: people.stranger.email, role: "viewer" }),
   "change someone's role": (a, d) => changeRole(db, a, d.id, d.other.id, { role: "editor" }),
   "remove someone": (a, d) => removeAccess(db, a, d.id, d.other.id),
@@ -83,6 +98,10 @@ const expected: Record<string, Record<Actor, number>> = {
   edit: { owner: 200, editor: 200, viewer: 403, stranger: 404 },
   rename: { owner: 200, editor: 200, viewer: 403, stranger: 404 },
   "restore a version": { owner: 200, editor: 200, viewer: 403, stranger: 404 },
+  "read comments": { owner: 200, editor: 200, viewer: 200, stranger: 404 },
+  "start a comment thread": { owner: 200, editor: 200, viewer: 403, stranger: 404 },
+  "reply to a comment": { owner: 200, editor: 200, viewer: 403, stranger: 404 },
+  "resolve a thread": { owner: 200, editor: 200, viewer: 403, stranger: 404 },
   share: { owner: 200, editor: 403, viewer: 403, stranger: 404 },
   "change someone's role": { owner: 200, editor: 403, viewer: 403, stranger: 404 },
   "remove someone": { owner: 200, editor: 403, viewer: 403, stranger: 404 },

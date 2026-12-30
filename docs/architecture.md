@@ -17,7 +17,7 @@ and cut breadth to protect depth.
 4. **Easy to review.** One-click demo accounts, `npm run dev` with no database to install, and a
    test suite that shows the behaviour rather than describing it.
 
-The cost was real-time co-editing, comments, images and tables (see
+The cost was real-time co-editing, suggestion mode, images and tables (see
 [what was left out](../README.md#left-out-on-purpose)).
 
 ## Shape
@@ -57,6 +57,8 @@ flowchart LR
 | `documents` | Owner, title, content (ProseMirror JSON), excerpt, `revision` | `revision` goes up on every content save |
 | `document_shares` | (document, user) → `editor` \| `viewer` | The owner isn't a row here, so they can't lose their own access |
 | `document_versions` | Snapshots of title and content, with reason and author | One row per editing session; see below |
+| `comment_threads` | Document, the quoted words, resolved by and when | The id is chosen by the browser, so the anchor and the thread are created together |
+| `comments` | Thread, author, body | Deleting a thread's last comment deletes the thread |
 | `presence` | (document, user) → last check-in, viewing or editing | Rows older than 20 s are ignored |
 | `sign_in_failures` | Hash of email and IP, time | Throttles password guessing |
 
@@ -113,7 +115,18 @@ such as Hocuspocus on Fly, or Liveblocks.
 the same session, and keep Postgres as the record by saving Yjs snapshots through the same
 `saveContent`. Access control, history and import would stay as they are.
 
-### 6. Postgres everywhere, without installing one
+### 6. Comments are anchored by a mark in the text
+
+A comment thread's anchor is a `comment` mark, with the thread id, on the words themselves. The
+conversation lives in its own tables. Because the anchor is part of the content, it moves with
+the words through typing, other people's saves, conflicts, history and restores, with no position
+bookkeeping. Deleting the words deletes the anchor, but not the thread, which then says its text
+is gone. Resolving keeps the anchor and drops the highlight, so reopening puts it back. Imported
+files can't bring anchors in, and Markdown exports leave them out.
+**Cost:** placing an anchor is an edit, so only people who can edit can comment. A separate
+*commenter* role would need anchors stored outside the content, mapped through every change.
+
+### 7. Postgres everywhere, without installing one
 
 Production uses Neon. Local development and the integration tests use PGlite, Postgres compiled
 to WebAssembly, so `npm run dev` works on a fresh clone and every test file gets a clean,
@@ -121,14 +134,14 @@ migrated database in about a second. CI also runs the browser tests against a re
 service, so the production driver is tested too.
 **Cost:** two drivers behind one Drizzle interface. The browser tests in CI keep them honest.
 
-### 7. Next.js for both the UI and the API
+### 8. Next.js for both the UI and the API
 
 One deploy, one language, shared types between the API and the UI, and server components that
 read data without an extra round trip.
 **Cost:** the API is tied to Next.js routing. The services under `lib/server` aren't, so moving
 to a separate API would mean rewriting only the thin route handlers.
 
-### 8. Security defaults, not an afterthought
+### 9. Security defaults, not an afterthought
 
 scrypt, hashed session tokens, `SameSite=Lax` cookies plus an origin check on every write, a
 nonce-based Content Security Policy, no framing, and sign-in throttling keyed on email and IP
@@ -136,7 +149,7 @@ together, so a stranger can't lock someone out.
 **Cost:** a strict CSP means every page renders per request. Margin's pages are per person
 anyway.
 
-### 9. Accessibility checked by machine, then by hand
+### 10. Accessibility checked by machine, then by hand
 
 Radix primitives handle focus, Escape and screen-reader semantics for dialogs, menus and the
 toolbar. Toggles report `aria-pressed`, and save problems are announced. Axe runs on every
@@ -150,3 +163,4 @@ button whose spoken name didn't match its visible text.
 - Many people in one document: Server-Sent Events or WebSockets for presence, with fewer writes.
 - History: prune or compress old sessions, and keep diffs instead of copies.
 - Sharing: invite by email before an account exists, plus groups, link sharing and an audit log.
+- Comments: notifications and @mentions, and a commenter role (anchors stored outside the content).

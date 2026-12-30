@@ -33,7 +33,7 @@ Ben in a private window. You can also create a fresh account on the sign-up page
 | This file | SUBMISSION.md |
 | Walkthrough video link | [VIDEO_URL.txt](VIDEO_URL.txt) |
 | Screenshots | [docs/images/](docs/images) |
-| Automated tests | `tests/` (124 unit and integration tests), `e2e/` (27 browser tests) |
+| Automated tests | `tests/` (153 unit and integration tests), `e2e/` (29 browser tests) |
 | CI | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
 
 ## Requirements, and where they're met
@@ -48,20 +48,27 @@ Ben in a private window. You can also create a fresh account on the sign-up page
 | Setup and run instructions | Done | `npm install && npm run dev`, with no database to install |
 | A working deployment | Done | See the live product link above |
 | Validation and error handling | Done | zod on every input, the schema check on every save, clear messages throughout, retries when offline |
-| At least one meaningful automated test | Done | 151 in all, including the full permission matrix and multi-person browser tests |
+| At least one meaningful automated test | Done | 182 in all, including the full permission matrix and multi-person browser tests |
 | Architecture note | Done | [docs/architecture.md](docs/architecture.md) |
 | AI workflow note | Done | [docs/ai-workflow.md](docs/ai-workflow.md) |
 
-**Optional stretch, done:** version history with restore, Markdown export and print to PDF,
-role-based permissions (editor and viewer), and presence indicators that show who is viewing or
-editing.
+**Optional stretch: all five are done.**
+
+| Stretch item | What's there |
+|---|---|
+| Real-time collaboration indicators | Avatars show who has the document open and who is typing. Others' saves load within about 5 seconds. |
+| Commenting | Comments attached to the selected words, with replies, resolve and reopen, and deleting your own. They survive edits, and say so when their text is deleted. |
+| Version history | One entry per editing session, with preview and restore. A restore can itself be undone. |
+| Export to PDF or Markdown | Markdown download, and print or save as PDF |
+| Role-based permissions | Owner, editor and viewer, all checked on the server |
 
 ## What's incomplete or left out
 
 - **Real-time co-editing.** Edits from others appear within about 5 seconds, and simultaneous saves
   are caught and resolved by choice, not merged. This was a deliberate cut, with the reasoning in
   [the architecture note](docs/architecture.md#5-polling-not-websockets).
-- **Comments, suggestion mode, images and tables** aren't built.
+- **Suggestion mode (tracked changes), images and tables** aren't built. Comments have no
+  notifications or @mentions yet.
 - **Sharing needs an existing account.** There are no email invites yet.
 - **No password reset or email verification.**
 
@@ -70,6 +77,7 @@ editing.
 1. **Real-time co-editing:** Yjs with a Hocuspocus server that authenticates with the existing
    session, keeping Postgres as the store of record. Access control, history and import stay as
    they are.
-2. **Comments anchored to text,** with resolve and reopen. That's the most-used collaboration
-   feature after editing.
+2. **Suggestion mode:** edits by people with a new *suggester* role are recorded as proposed
+   insertions and deletions, built on the same mark approach as comments, for the owner to accept
+   or reject.
 3. **Invites by email for people without accounts,** as pending shares that are claimed at sign-up.

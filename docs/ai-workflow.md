@@ -20,7 +20,7 @@ with what to cut and why.
 - **Scaffolding and plumbing:** the schema, migrations, route handlers and the PGlite and
   Postgres switch. That's hours of typing, done in minutes.
 - **Test breadth I wouldn't have written by hand in the timebox:** the full permission matrix
-  (44 cases), races between two saves, fake-timer tests of the autosave state machine, and
+  (60 cases), races between two saves, fake-timer tests of the autosave state machine, and
   browser tests that sign in as three people at once.
 - **Library research:** how TipTap 3 renders on the server, what mammoth drops from Word files by
   default (underline), and why Radix dialogs lose focus when they're not opened by their own
@@ -60,10 +60,13 @@ code. Each one was found by a test, the type checker, the linter or a screenshot
 | A security header (`upgrade-insecure-requests`) would have broken the site over plain http in tests | Review while setting up the browser tests |
 | Avatar colours collided, then a "fix" returned `undefined` for some names, because JavaScript's `^` is signed | A screenshot review, then a new unit test |
 | The Playwright accessibility helper pulled in a second Playwright version | The type checker |
+| Renaming quickly could leave the old title: duplicate saves arrived out of order, a check-in carried a stale title, and the editor took focus a frame late | A browser test that failed about once in 50 runs, then a 40-run reproduction with every event logged |
+| "Clear formatting" would have silently deleted comment anchors | Review when adding comments |
+| The comments panel was defined inside the editor's render, which would have wiped a half-written comment on every keystroke | The linter (`react-hooks/static-components`) |
 
 ## How I verified it
 
-- **Correctness:** 124 unit and integration tests against a real Postgres engine, plus 27
+- **Correctness:** 153 unit and integration tests against a real Postgres engine, plus 29
   browser tests on a production build. The browser suite also passes against a real Postgres 16,
   the same driver path production uses. Migrations and seeding were run twice to prove they're
   safe on every deploy.

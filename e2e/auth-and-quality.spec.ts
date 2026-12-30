@@ -10,7 +10,7 @@ test("sign in with a demo account, see owned and shared documents apart, sign ou
 
   const owned = page.getByRole("region", { name: /Owned by you/ });
   const shared = page.getByRole("region", { name: /Shared with you/ });
-  await expect(owned.getByRole("link", { name: "Patient intake redesign: product brief" })).toBeVisible();
+  await expect(owned.getByRole("link", { name: "Patient intake redesign: product brief", exact: true })).toBeVisible();
   await expect(shared.getByRole("listitem").filter({ hasText: "Engineering sync notes" })).toContainText("Can edit");
   await expect(shared.getByRole("listitem").filter({ hasText: "Accessibility review: intake form" })).toContainText("Can view");
 
@@ -77,7 +77,7 @@ for (const scheme of ["light", "dark"] as const) {
     await expectAccessible(page);
     await expectNoSidewaysScroll(page);
 
-    await page.getByRole("link", { name: "Patient intake redesign: product brief" }).click();
+    await page.getByRole("link", { name: "Patient intake redesign: product brief", exact: true }).click();
     await expect(editorOf(page)).toContainText("Problem");
     await expectAccessible(page);
     await expectNoSidewaysScroll(page);
@@ -101,7 +101,7 @@ test("the page stays usable from the keyboard alone", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
   // The toolbar is one tab stop; arrow keys move inside it.
-  await page.getByRole("link", { name: "Patient intake redesign: product brief" }).click();
+  await page.getByRole("link", { name: "Patient intake redesign: product brief", exact: true }).click();
   await editorOf(page).click();
   await page.getByRole("button", { name: "Bold" }).focus();
   await page.keyboard.press("ArrowRight");

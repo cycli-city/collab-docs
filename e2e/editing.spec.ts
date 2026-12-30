@@ -61,7 +61,7 @@ test("create a document, name it, format it, and find it all again after a reloa
   await expect(reloaded.locator("u")).toHaveText("underlined");
   await expect(reloaded.locator("ul > li")).toHaveText(["First point", "Second point"]);
   await expect(reloaded.locator("ol > li")).toHaveText(["Step one"]);
-  if (!isMobile) await expect(page.getByText(/^\d+ words$/)).toHaveText("12 words");
+  if (!isMobile) await expect(page.getByText(/^\d+ words · \d+ min read$/)).toHaveText("12 words · 1 min read");
 
   await page.getByRole("link", { name: "Back to all documents" }).click();
   const owned = page.getByRole("region", { name: /Owned by you/ });

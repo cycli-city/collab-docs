@@ -7,61 +7,75 @@
  *   bad     = failed or destructive
  * Everything else is ink on paper. Text colours meet WCAG AA on every surface they sit on.
  */
+/*
+ * Margin's palette. A neutral base (light or dark) plus one of four accent themes, chosen in
+ * Appearance and stored per browser. Every text colour meets WCAG AA on the surfaces it sits on;
+ * the vivid accents are used for actions, focus and glow, never for body text.
+ */
 :root {
-  color-scheme: light dark;
-  --paper: #f6f5f1;
-  --canvas: #ecebe5;
+  color-scheme: light;
+  --paper: #f6f6fb;
+  --canvas: #ececf6;
   --panel: #ffffff;
-  --sunk: #efede8;
-  --line: #e3e0d8;
-  --line-strong: #cbc7bc;
-  --ink: #1b1c1f;
-  --ink-2: #4c4e54;
-  --ink-3: #66686e;
-  --accent: #0d6b62;
-  --accent-hover: #0a5850;
-  --accent-soft: #dfeeea;
-  --accent-ink: #0a5850;
+  --glass: rgb(255 255 255 / 0.72);
+  --sunk: #f1f1f8;
+  --line: #e2e2ee;
+  --line-strong: #c9c9db;
+  --ink: #12122a;
+  --ink-2: #474766;
+  --ink-3: #5f5f7c;
   --on-accent: #ffffff;
-  --warn: #855000;
-  --warn-soft: #fbefd6;
-  --bad: #b42318;
-  --bad-soft: #fcebe9;
-  --ok: #1f7a43;
-  /* Comment highlights: amber, so they never read as a link or an action. */
-  --comment: #fcefc7;
-  --comment-strong: #f8dc8a;
-  --comment-line: #c9900f;
-  --page-shadow: 0 1px 2px rgb(27 28 31 / 0.06), 0 8px 24px -12px rgb(27 28 31 / 0.18);
+  --warn: #8a4b00;
+  --warn-soft: #fff1d6;
+  --bad: #c0262d;
+  --bad-soft: #fdeaea;
+  --ok: #1d7a43;
+  --comment: #fff0c2;
+  --comment-strong: #ffdc7a;
+  --comment-line: #d39a12;
+  --page-shadow: 0 1px 2px rgb(18 18 42 / 0.06), 0 18px 48px -24px rgb(52 40 140 / 0.28);
+  --aurora-strength: 0.3;
+  /* Aurora (default) */
+  --accent: #6246ea;
+  --accent-2: #c026d3;
+  --accent-ink: #4f2fd1;
+  --accent-soft: #ecebff;
 }
+:root[data-accent="lagoon"] { --accent: #0e7490; --accent-2: #4f46e5; --accent-ink: #0b6176; --accent-soft: #dcf5fa; }
+:root[data-accent="sunset"] { --accent: #c2255c; --accent-2: #ea580c; --accent-ink: #a81e50; --accent-soft: #fde7ef; }
+:root[data-accent="volt"] { --accent: #3d7a0c; --accent-2: #0d9488; --accent-ink: #346a09; --accent-soft: #eaf7d6; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #121315;
-    --canvas: #0c0d0f;
-    --panel: #1a1b1e;
-    --sunk: #222327;
-    --line: #2d2f34;
-    --line-strong: #464950;
-    --ink: #ececea;
-    --ink-2: #b6b8bd;
-    --ink-3: #9b9da3;
-    --accent: #4fc2b5;
-    --accent-hover: #72d2c7;
-    --accent-soft: #123430;
-    --accent-ink: #84dbd0;
-    --on-accent: #04201d;
-    --warn: #f0b45e;
-    --warn-soft: #36270f;
-    --bad: #f4978e;
-    --bad-soft: #3b1916;
-    --ok: #74cf95;
-    --comment: #3b2f12;
-    --comment-strong: #5c4615;
-    --comment-line: #d9a540;
-    --page-shadow: 0 0 0 1px var(--line), 0 12px 32px -16px rgb(0 0 0 / 0.6);
-  }
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --paper: #0a0a12;
+  --canvas: #07070d;
+  --panel: #13131f;
+  --glass: rgb(19 19 31 / 0.72);
+  --sunk: #1b1b2b;
+  --line: #262638;
+  --line-strong: #3a3a55;
+  --ink: #f2f1ff;
+  --ink-2: #bdbcd8;
+  --ink-3: #9493b3;
+  --on-accent: #0a0a12;
+  --warn: #f5b65e;
+  --warn-soft: #34260f;
+  --bad: #ff8f8f;
+  --bad-soft: #3a1518;
+  --ok: #6ee7a0;
+  --comment: #3d3012;
+  --comment-strong: #5e4813;
+  --comment-line: #e2ac45;
+  --page-shadow: 0 0 0 1px var(--line), 0 24px 60px -30px rgb(0 0 0 / 0.8);
+  --aurora-strength: 0.42;
+  --accent: #a998ff;
+  --accent-2: #f0abfc;
+  --accent-ink: #c0b4ff;
+  --accent-soft: #211c44;
 }
+:root[data-mode="dark"][data-accent="lagoon"] { --accent: #3ad7f0; --accent-2: #818cf8; --accent-ink: #79e6f7; --accent-soft: #0b2a33; }
+:root[data-mode="dark"][data-accent="sunset"] { --accent: #ff7aa5; --accent-2: #fdba74; --accent-ink: #ffa3c0; --accent-soft: #3a1426; }
+:root[data-mode="dark"][data-accent="volt"] { --accent: #b4f050; --accent-2: #5eead4; --accent-ink: #c8f57f; --accent-soft: #1d2b0c; }
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -79,6 +93,8 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-2: var(--accent-2);
+  --color-glass: var(--glass);
   --color-on-accent: var(--on-accent);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
@@ -96,6 +112,7 @@
   body {
     background: var(--paper);
     color: var(--ink);
+    transition: background-color 200ms ease, color 200ms ease;
     font-feature-settings: "ss01", "cv11";
   }
   ::selection {
@@ -113,6 +130,45 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* The aurora: two soft glows in the accent colours behind everything. */
+@utility aurora {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: fixed;
+    inset: -20vmax;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(40vmax 30vmax at 15% 0%, color-mix(in oklab, var(--accent) calc(var(--aurora-strength) * 100%), transparent), transparent 70%),
+      radial-gradient(36vmax 28vmax at 90% 10%, color-mix(in oklab, var(--accent-2) calc(var(--aurora-strength) * 90%), transparent), transparent 70%),
+      radial-gradient(30vmax 24vmax at 60% 100%, color-mix(in oklab, var(--accent) calc(var(--aurora-strength) * 60%), transparent), transparent 70%);
+    animation: aurora-drift 24s ease-in-out infinite alternate;
+  }
+}
+
+@utility glass {
+  background: var(--glass);
+  backdrop-filter: saturate(1.6) blur(14px);
+}
+
+/* Text in the accent gradient, for a few headline words. */
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--accent-ink), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-accent-gradient {
+  background: linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--accent) 62%, var(--accent-2)));
+}
+
+@utility glow {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent), 0 8px 28px -8px color-mix(in oklab, var(--accent) 55%, transparent);
 }
 
 @utility shell {
@@ -282,4 +338,133 @@
   from {
     opacity: 0;
   }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+@keyframes aurora-drift {
+  to {
+    transform: translate3d(-3vmax, 2vmax, 0) rotate(6deg) scale(1.08);
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+@keyframes pulse-dot {
+  50% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+}
+.shimmer {
+  background: linear-gradient(90deg, var(--sunk) 25%, color-mix(in oklab, var(--accent) 18%, var(--sunk)) 50%, var(--sunk) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+[data-state="open"].animate-pop,
+.animate-pop {
+  animation: pop-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- Sign-in scene: one looping moment of collaboration (10 s) ---------- */
+.scene-page {
+  transform: rotateY(-14deg) rotateX(6deg);
+  transform-origin: left center;
+  animation: scene-float 10s ease-in-out infinite;
+}
+@keyframes scene-float {
+  50% {
+    transform: rotateY(-10deg) rotateX(4deg) translateY(-6px);
+  }
+}
+.scene-typed {
+  width: 0;
+  animation: scene-type 10s steps(24, end) infinite;
+}
+@keyframes scene-type {
+  0%, 8% { width: 0; }
+  38%, 100% { width: 58%; }
+}
+.scene-cursor {
+  animation: scene-blink 1s step-end infinite;
+}
+@keyframes scene-blink {
+  50% { opacity: 0.35; }
+}
+.scene-highlight {
+  background: var(--sunk);
+  animation: scene-mark 10s ease infinite;
+}
+@keyframes scene-mark {
+  0%, 40% { background: color-mix(in oklab, var(--ink-3) 40%, transparent); box-shadow: none; }
+  46%, 100% { background: var(--comment-strong); box-shadow: 0 2px 0 var(--comment-line); }
+}
+.scene-comment {
+  opacity: 0;
+  animation: scene-pop 10s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  animation-delay: 0s;
+  --at: 46%;
+}
+.scene-ai {
+  opacity: 0;
+  animation: scene-pop-late 10s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+@keyframes scene-pop {
+  0%, 44% { opacity: 0; transform: translateY(10px) scale(0.96); }
+  50%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes scene-pop-late {
+  0%, 60% { opacity: 0; transform: translateY(10px) scale(0.96); }
+  66%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+.scene-avatar {
+  animation: scene-avatar 600ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+@keyframes scene-avatar {
+  from { opacity: 0; transform: scale(0.4); }
+}
+.scene-saved-text::after {
+  content: "Saved";
+  animation: scene-saving 10s steps(1) infinite;
+}
+@keyframes scene-saving {
+  0%, 10% { content: "Saved"; }
+  11%, 40% { content: "Saving…"; }
+  41%, 100% { content: "Saved"; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-typed { width: 58%; }
+  .scene-comment, .scene-ai { opacity: 1; transform: none; }
+  .scene-highlight { background: var(--comment-strong); }
+}
+
+.bubble-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2rem;
+  padding-inline: 0.6rem;
+  border-radius: 0.6rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  transition: background-color 120ms, color 120ms;
+}
+.bubble-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.bubble-btn svg {
+  width: 0.95rem;
+  height: 0.95rem;
 }

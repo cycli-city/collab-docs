@@ -8,7 +8,7 @@ import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/client/api";
 
-import { Field, FormError } from "./field";
+import { Field, FormError, StrengthMeter } from "./field";
 
 export function SignUpForm() {
   const router = useRouter();
@@ -72,7 +72,9 @@ export function SignUpForm() {
           onChange={update("password")}
           error={fields.password}
           hint="At least 8 characters."
-        />
+        >
+          <StrengthMeter password={form.password} />
+        </Field>
         <Button type="submit" variant="primary" className="h-10 w-full" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
           Create account

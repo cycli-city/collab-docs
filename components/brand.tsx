@@ -1,17 +1,21 @@
 import { cn } from "@/lib/cn";
 
-/** The mark: a margin rule beside three lines of text. */
+/** The mark: a margin rule beside three lines of text, in the accent gradient. */
 export function Mark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden className={cn("size-7", className)}>
-      <rect width="32" height="32" rx="8" className="fill-accent" />
-      <g className="fill-on-accent">
-        <rect x="8" y="7" width="2.5" height="18" rx="1.25" />
-        <rect x="14" y="9" width="11" height="2.5" rx="1.25" />
-        <rect x="14" y="14.75" width="11" height="2.5" rx="1.25" opacity=".75" />
-        <rect x="14" y="20.5" width="7" height="2.5" rx="1.25" opacity=".5" />
-      </g>
-    </svg>
+    <span
+      aria-hidden
+      className={cn("bg-accent-gradient glow inline-flex size-7 items-center justify-center rounded-lg", className)}
+    >
+      <svg viewBox="0 0 32 32" className="size-full">
+        <g fill="var(--on-accent)">
+          <rect x="8" y="7" width="2.5" height="18" rx="1.25" />
+          <rect x="14" y="9" width="11" height="2.5" rx="1.25" />
+          <rect x="14" y="14.75" width="11" height="2.5" rx="1.25" opacity=".75" />
+          <rect x="14" y="20.5" width="7" height="2.5" rx="1.25" opacity=".5" />
+        </g>
+      </svg>
+    </span>
   );
 }
 

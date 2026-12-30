@@ -1,9 +1,9 @@
-import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
 import type { Database, Executor } from "@/lib/db/client";
-import { documents, documentShares, documentVersions, users } from "@/lib/db/schema";
+import { commentThreads, documents, documentShares, documentVersions, users } from "@/lib/db/schema";
 import { ContentError, type DocContent, EMPTY_DOC, excerptOf, parseContent } from "@/lib/editor/content";
 
 import { requireAccess, type Role } from "./access";
@@ -39,6 +39,12 @@ export type DocumentSummary = {
 };
 
 export type DocumentDetail = DocumentSummary & { content: DocContent; revision: number };
+
+/** What the home page shows on each sheet: who's on it and what's waiting. */
+export type DocumentCard = DocumentSummary & {
+  people: { id: string; name: string }[];
+  openComments: number;
+};
 
 /** What a save conflict tells the editor, so the person can choose what to keep. */
 export type ConflictDetails = {
@@ -86,7 +92,7 @@ function toSummary(
 export async function listDocuments(
   db: Executor,
   userId: string,
-): Promise<{ owned: DocumentSummary[]; shared: DocumentSummary[] }> {
+): Promise<{ owned: DocumentCard[]; shared: DocumentCard[] }> {
   const [ownedRows, sharedRows] = await Promise.all([
     db
       .select(summaryColumns)
@@ -104,9 +110,33 @@ export async function listDocuments(
       .where(eq(documentShares.userId, userId))
       .orderBy(desc(documents.updatedAt)),
   ]);
+  const ids = [...ownedRows, ...sharedRows].map((row) => row.id);
+  const [shareRows, commentRows] = ids.length
+    ? await Promise.all([
+        db
+          .select({ documentId: documentShares.documentId, id: users.id, name: users.name })
+          .from(documentShares)
+          .innerJoin(users, eq(users.id, documentShares.userId))
+          .where(inArray(documentShares.documentId, ids))
+          .orderBy(documentShares.createdAt),
+        db
+          .select({ documentId: commentThreads.documentId, n: count() })
+          .from(commentThreads)
+          .where(and(inArray(commentThreads.documentId, ids), isNull(commentThreads.resolvedAt)))
+          .groupBy(commentThreads.documentId),
+      ])
+    : [[], []];
+  const card = (summary: DocumentSummary): DocumentCard => ({
+    ...summary,
+    people: [
+      { id: summary.owner.id, name: summary.owner.name },
+      ...shareRows.filter((r) => r.documentId === summary.id).map(({ id, name }) => ({ id, name })),
+    ],
+    openComments: commentRows.find((r) => r.documentId === summary.id)?.n ?? 0,
+  });
   return {
-    owned: ownedRows.map((row) => toSummary(row, "owner")),
-    shared: sharedRows.map((row) => toSummary(row, row.role)),
+    owned: ownedRows.map((row) => card(toSummary(row, "owner"))),
+    shared: sharedRows.map((row) => card(toSummary(row, row.role))),
   };
 }
 

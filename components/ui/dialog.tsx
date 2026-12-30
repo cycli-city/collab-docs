@@ -31,7 +31,7 @@ export function Dialog({
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-40 bg-[rgb(10_11_13/0.45)] backdrop-blur-[2px] data-[state=open]:animate-[fade-in_120ms_ease-out]" />
+        <D.Overlay className="fixed inset-0 z-40 bg-[rgb(6_6_14/0.55)] backdrop-blur-sm data-[state=open]:animate-[fade-in_120ms_ease-out]" />
         <D.Content
           onOpenAutoFocus={() => {
             returnTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -41,7 +41,7 @@ export function Dialog({
             if (returnTo.current?.isConnected) returnTo.current.focus();
           }}
           className={cn(
-            "fixed z-50 flex flex-col border border-line bg-panel text-ink shadow-2xl outline-none",
+            "animate-pop fixed z-50 flex flex-col border border-line bg-panel text-ink shadow-2xl outline-none",
             "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-2xl sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[86dvh] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl",
             size === "md" && "sm:w-[30rem]",
             size === "lg" && "sm:w-[40rem]",

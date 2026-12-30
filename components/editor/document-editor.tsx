@@ -3,6 +3,7 @@
 import { Placeholder } from "@tiptap/extensions";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";
+import { BubbleMenu } from "@tiptap/react/menus";
 import {
   ArrowLeft,
   Download,
@@ -10,7 +11,10 @@ import {
   History,
   LogOut,
   MessageSquare,
+  MessageSquarePlus,
   MoreHorizontal,
+  Palette,
+  Wand2,
   Printer,
   Sparkles,
   Trash2,
@@ -21,7 +25,9 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
+import { CommandPalette, type PaletteGroup, PaletteButton } from "@/components/command-palette";
 import { RoleBadge } from "@/components/people";
+import { ACCENTS, AppearanceMenu, useTheme } from "@/components/theme";
 import { RelativeTime } from "@/components/relative-time";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -91,6 +97,8 @@ export function DocumentEditor({
   /** Clicks on highlighted text open their thread; a ref, because the editor is created once. */
   const onAnchorClick = useRef<(ids: string[]) => void>(() => {});
   const wide = useMediaQuery("(min-width: 1024px)");
+  const theme = useTheme();
+  const [paletteOpen, setPaletteOpen] = useState(false);
   /** An open assistant request, and the stretch of text a rewrite will replace. */
   const [assist, setAssist] = useState<(AssistantRequest & { from?: number; to?: number }) | null>(null);
   const assistRef = useRef(assist);
@@ -384,6 +392,42 @@ export function DocumentEditor({
     }
   }
 
+  const paletteGroups: PaletteGroup[] = [
+    {
+      heading: "This document",
+      items: [
+        { id: "share", label: "Share…", icon: <UserPlus />, keywords: ["access", "invite"], run: () => setDialog("share") },
+        { id: "comments", label: commentsOpen ? "Hide comments" : "Show comments", icon: <MessageSquare />, run: () => setCommentsOpen((v) => !v) },
+        ...(canComment ? [{ id: "comment", label: "Comment on the selection", icon: <MessageSquarePlus />, run: startComment }] : []),
+        { id: "history", label: "Version history", icon: <History />, keywords: ["restore", "undo"], run: () => setDialog("history") },
+        ...(assistant ? [{ id: "summary", label: "Summarize with AI", icon: <Sparkles />, run: () => setAssist({ kind: "summary" }) }] : []),
+        ...(assistant && canEdit
+          ? (["shorter", "clearer", "grammar"] as const).map((mode) => ({
+              id: mode,
+              label: { shorter: "Make the selection shorter", clearer: "Make the selection clearer", grammar: "Fix spelling and grammar" }[mode],
+              icon: <Wand2 />,
+              keywords: ["ai", "rewrite"],
+              run: () => startRewrite(mode),
+            }))
+          : []),
+        { id: "md", label: "Download as Markdown", icon: <Download />, run: () => downloadMarkdown(initial.id) },
+        { id: "print", label: "Print or save as PDF", icon: <Printer />, run: () => window.print() },
+      ],
+    },
+    {
+      heading: "Go to",
+      items: [{ id: "home", label: "All documents", icon: <ArrowLeft />, run: () => router.push("/") }],
+    },
+    {
+      heading: "Appearance",
+      items: [
+        { id: "light", label: "Light mode", icon: <Palette />, run: () => theme.setMode("light") },
+        { id: "dark", label: "Dark mode", icon: <Palette />, run: () => theme.setMode("dark") },
+        ...ACCENTS.map((a) => ({ id: a.id, label: `${a.name} accent`, icon: <Palette />, run: () => theme.setAccent(a.id) })),
+      ],
+    },
+  ];
+
   // A function, not a component: a component defined here would be new on every render and
   // would throw away a half-written comment.
   const commentsPanel = (inSheet: boolean) => (
@@ -419,7 +463,7 @@ export function DocumentEditor({
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
-      <header className="sticky top-0 z-30 border-b border-line bg-panel" data-print="hide">
+      <header className="glass sticky top-0 z-30 border-b border-line" data-print="hide">
         <div className="flex h-14 items-center gap-2 px-2 sm:gap-3 sm:px-4">
           <Tooltip label="All documents">
             <Link
@@ -456,6 +500,8 @@ export function DocumentEditor({
             ) : null}
           </div>
           <PresenceStack people={people} />
+          <PaletteButton onClick={() => setPaletteOpen(true)} className="hidden h-9 md:inline-flex" />
+          <AppearanceMenu />
           <CommentsButton
             count={(comments.threads ?? []).filter((t) => !t.resolvedAt).length}
             open={commentsOpen}
@@ -503,18 +549,20 @@ export function DocumentEditor({
           </Menu>
         </div>
         {canEdit && editor ? (
-          <div className="border-t border-line">
+          <div className="flex justify-center px-2 pb-2">
+            <div className="max-w-full overflow-hidden rounded-2xl border border-line bg-panel/80 shadow-lg">
             <EditorToolbar
               editor={editor}
               onComment={canComment ? startComment : undefined}
               onRewrite={assistant ? startRewrite : undefined}
             />
+            </div>
           </div>
         ) : null}
       </header>
 
       <style>{highlightCss(comments.threads ?? [], activeThread)}</style>
-      <main id="main" className="flex flex-1 gap-6 px-2 py-4 sm:px-6 sm:py-10">
+      <main id="main" className="aurora flex flex-1 gap-6 px-2 py-4 sm:px-6 sm:py-10">
         <div className="mx-auto w-full max-w-[52rem] min-w-0">
           {canEdit ? (
             <div className="mb-3 flex justify-end md:hidden" data-print="hide">
@@ -546,9 +594,46 @@ export function DocumentEditor({
             }}
           >
             <EditorContent editor={editor} />
+            {editor && canEdit && (canComment || assistant) ? (
+              <BubbleMenu editor={editor} options={{ placement: "top", offset: 10 }}>
+                <div
+                  role="toolbar"
+                  aria-label="Selection"
+                  className="animate-pop glass flex items-center gap-0.5 rounded-xl border border-line p-1 shadow-2xl"
+                  data-print="hide"
+                >
+                  {canComment ? (
+                    <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={startComment} className="bubble-btn">
+                      <MessageSquarePlus aria-hidden /> Comment
+                      <span className="sr-only"> on selection</span>
+                    </button>
+                  ) : null}
+                  {assistant ? (
+                    <>
+                      <span aria-hidden className="mx-0.5 h-5 w-px bg-line" />
+                      <Sparkles aria-hidden className="mx-1 size-3.5 text-accent-ink" />
+                      {(["shorter", "clearer", "grammar"] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => startRewrite(mode)}
+                          className="bubble-btn"
+                          aria-label={{ shorter: "Shorten with AI", clearer: "Clarify with AI", grammar: "Fix grammar with AI" }[mode]}
+                        >
+                          {{ shorter: "Shorter", clearer: "Clearer", grammar: "Fix" }[mode]}
+                        </button>
+                      ))}
+                    </>
+                  ) : null}
+                </div>
+              </BubbleMenu>
+            ) : null}
           </article>
           <footer className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 text-[13px] text-ink-3" data-print="hide">
-            <span>{plural(words, "word")}</span>
+            <span>
+              {plural(words, "word")} · {Math.max(1, Math.round(words / 220))} min read
+            </span>
             <span aria-live="polite">
               {remoteNote ?? (
                 <>
@@ -578,6 +663,7 @@ export function DocumentEditor({
         </Dialog>
       ) : null}
 
+      <CommandPalette groups={paletteGroups} open={paletteOpen} onOpenChange={setPaletteOpen} />
       <AssistantDialog
         request={assist}
         documentId={initial.id}
@@ -701,6 +787,14 @@ function useMediaQuery(query: string): boolean {
     () => window.matchMedia(query).matches,
     () => true,
   );
+}
+
+/** A real download link, clicked, so the browser saves the file under its own name. */
+function downloadMarkdown(documentId: string) {
+  const link = document.createElement("a");
+  link.href = `/api/documents/${documentId}/export?format=md`;
+  link.download = "";
+  link.click();
 }
 
 function countWords(text: string): number {

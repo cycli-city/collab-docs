@@ -16,7 +16,7 @@ export function MenuContent({ children, align = "end" }: { children: ReactNode; 
         align={align}
         sideOffset={6}
         collisionPadding={8}
-        className="z-50 min-w-52 rounded-xl border border-line bg-panel p-1 text-sm text-ink shadow-xl"
+        className="animate-pop z-50 min-w-52 rounded-xl border border-line bg-panel p-1 text-sm text-ink shadow-2xl"
       >
         {children}
       </M.Content>

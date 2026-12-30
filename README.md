@@ -6,7 +6,7 @@ A small collaborative document editor. Write with rich text, turn Word, Markdown
 into documents, share them with people who can edit or only view, and never lose work to someone
 else's save.
 
-**[Live demo](LIVE_URL)** · [Architecture and decisions](docs/architecture.md) ·
+**[Live demo](https://margin-docs-one.vercel.app)** · [Architecture and decisions](docs/architecture.md) ·
 [AI workflow](docs/ai-workflow.md) · [What's in this submission](SUBMISSION.md)
 
 ![The editor, with a collaborator present](docs/images/editor.png)
@@ -141,6 +141,8 @@ npm run lint && npm run typecheck
   Every screen is checked with axe (WCAG 2.2 AA) in light and dark mode, with no sideways
   scrolling on a phone.
 - **CI** runs all of it on every push, with the browser tests against a real Postgres service.
+- **The live site** passes the same browser suite: `E2E_BASE_URL=https://margin-docs-one.vercel.app npm run e2e`.
+  The assistant tests are left out there, because they use the stand-in model.
 
 ## Deploy
 

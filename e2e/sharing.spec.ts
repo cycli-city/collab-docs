@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { asSomeoneElse, BEN, CHLOE, createDocument, editorOf, expectSaved, share, signIn, signUpNew } from "./support";
+import { asSomeoneElse, BASE_URL, BEN, CHLOE, createDocument, editorOf, expectSaved, share, signIn, signUpNew } from "./support";
 
 test("the owner shares with an editor and a viewer, and each sees what their role allows", async ({ page, browser }) => {
   const owner = await signUpNew(page, "Olive Owner");
@@ -70,7 +70,7 @@ test("someone without access gets the same answer whether or not the document ex
   await signIn(page, BEN.email);
   const id = await createDocument(page.request, "Private notes");
 
-  const stranger = await browser.newContext({ baseURL: "http://localhost:3200" });
+  const stranger = await browser.newContext({ baseURL: BASE_URL });
   const strangerPage = await stranger.newPage();
   await signUpNew(strangerPage, "Sam Stranger");
   for (const target of [id, "00000000-0000-4000-8000-000000000000"]) {
@@ -101,7 +101,7 @@ test("a person can leave a document shared with them", async ({ page, browser })
   await signIn(page, BEN.email);
   await share(page.request, id, guest.email, "viewer");
 
-  const other = await browser.newContext({ baseURL: "http://localhost:3200" });
+  const other = await browser.newContext({ baseURL: BASE_URL });
   const otherPage = await other.newPage();
   await otherPage.request.post("/api/auth/sign-in", { data: { email: guest.email, password: "a long password" } });
   await otherPage.goto("/");

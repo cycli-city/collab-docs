@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Live product | LIVE_URL |
+| Live product | https://margin-docs-one.vercel.app |
 | Source code | https://github.com/cycli-city/collab-docs (also in this folder) |
 | Walkthrough video | In [VIDEO_URL.txt](VIDEO_URL.txt) |
 

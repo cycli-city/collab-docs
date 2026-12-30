@@ -21,6 +21,8 @@ export default defineConfig({
     trace: "retain-on-failure",
     // A colour caught halfway through a transition is not what a person sees.
     contextOptions: { reducedMotion: "reduce" },
+    // Testing a deployed site from behind a proxy (as in some CI sandboxes): route through it.
+    ...(DEPLOYED && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}),
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

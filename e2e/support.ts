@@ -22,15 +22,14 @@ export async function signUpNew(page: Page, name = "Test Person") {
 
 /** A second person in their own browser context (their own cookies), signed in. */
 export async function asSomeoneElse(browser: Browser, email: string) {
-  const context = await browser.newContext({ baseURL: test_baseURL() });
+  const context = await browser.newContext({ baseURL: BASE_URL });
   const page = await context.newPage();
   await signIn(page, email);
   return { context, page };
 }
 
-function test_baseURL() {
-  return process.env.E2E_BASE_URL ?? "http://localhost:3200";
-}
+/** The site under test: a local production build, or a deployment via E2E_BASE_URL. */
+export const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3200";
 
 export async function createDocument(request: APIRequestContext, title: string): Promise<string> {
   const response = await request.post("/api/documents", { data: { title } });

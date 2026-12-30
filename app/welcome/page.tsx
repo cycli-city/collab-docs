@@ -104,7 +104,7 @@ export default async function WelcomePage() {
               <span>version history</span>
               <span>every session kept</span>
             </div>
-            <div aria-hidden className="grid h-24 grid-cols-12 overflow-hidden rounded-md border border-line sm:h-32">
+            <div aria-hidden className="grid h-24 grid-cols-12 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] sm:h-32">
               {Array.from({ length: 12 }, (_, i) => (
                 <span
                   key={i}
@@ -117,7 +117,7 @@ export default async function WelcomePage() {
 
           {/* The editor's tools, laid out like a device panel. */}
           <Reveal delay={0.15} className="mt-6">
-            <div aria-hidden className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-panel p-3 shadow-page">
+            <div aria-hidden className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-panel p-3 shadow-page [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
               {["B", "I", "U", "H1", "•", "1."].map((key) => (
                 <span
                   key={key}
@@ -147,6 +147,8 @@ export default async function WelcomePage() {
             </div>
           </Reveal>
         </section>
+
+        <div aria-hidden className="shell"><div className="h-px bg-gradient-to-r from-transparent via-line-strong to-transparent" /></div>
 
         {/* Features */}
         <section id="features" aria-labelledby="features-heading" className="shell scroll-mt-20 py-20">
@@ -211,6 +213,8 @@ export default async function WelcomePage() {
             </Reveal>
           </div>
         </section>
+
+        <div aria-hidden className="shell"><div className="h-px bg-gradient-to-r from-transparent via-line-strong to-transparent" /></div>
 
         {/* How it works */}
         <section id="how" aria-labelledby="how-heading" className="shell scroll-mt-20 py-20">

@@ -36,7 +36,7 @@ export default async function WelcomePage() {
           <Link href="/welcome" aria-label="Margin, home" className="rounded-md">
             <Wordmark />
           </Link>
-          <nav aria-label="Product" className="hidden items-center gap-7 text-sm text-ink-2 md:flex">
+          <nav aria-label="Product" className="hidden items-center gap-8 text-[15px] text-ink-2 md:flex">
             <a href="#features" className="transition-colors hover:text-ink">Features</a>
             <a href="#trust" className="transition-colors hover:text-ink">Security</a>
             <a href="#how" className="transition-colors hover:text-ink">How it works</a>
@@ -58,7 +58,7 @@ export default async function WelcomePage() {
       <main id="main">
         {/* Hero, in the spirit of hardware product pages: quiet labels, one big line, one signal colour. */}
         <section className="shell relative pt-10 pb-20">
-          <div aria-hidden className="mono-label flex justify-between gap-6">
+          <div aria-hidden className="mono-label flex justify-between gap-6 !text-[13px] !text-ink-2 sm:!text-sm">
             <span>
               margin
               <br />
@@ -76,15 +76,15 @@ export default async function WelcomePage() {
             </span>
           </div>
           <Reveal className="mt-20 text-center sm:mt-28">
-            <p className="inline-flex items-center gap-2 font-mono text-sm text-ink-2">
-              <span className="inline-flex size-6 items-center justify-center rounded border border-line-strong text-[10px]">M</span>
+            <p className="inline-flex items-center gap-2.5 font-mono text-base text-ink-2">
+              <span className="inline-flex size-7 items-center justify-center rounded-md border border-line-strong text-xs">M</span>
               margin
             </p>
             <TextReveal
               text="write together. lose nothing."
               className="mt-5 text-[2.8rem] leading-[0.95] font-black tracking-[-0.045em] lowercase sm:text-7xl lg:text-8xl"
             />
-            <p className="mx-auto mt-6 max-w-xl text-pretty text-ink-2">
+            <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-ink-2 sm:text-xl">
               Shared documents with presence, conflict-safe saves, comments that stay put, and an AI that only ever
               suggests.
             </p>

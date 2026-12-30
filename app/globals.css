@@ -195,7 +195,7 @@
 /* Small engineering labels: monospace, spaced, quiet. */
 @utility mono-label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -551,9 +551,10 @@ button {
 /* The sign-in board: square-cornered glass with engineering corner ticks. */
 .board {
   position: relative;
+  border-radius: 14px;
   background: color-mix(in oklab, var(--panel) 86%, transparent);
   backdrop-filter: saturate(1.5) blur(18px);
-  border: 1px solid color-mix(in oklab, var(--line-strong) 70%, transparent);
+  border: 1px solid color-mix(in oklab, var(--line-strong) 45%, transparent);
   box-shadow: 0 40px 120px -40px color-mix(in oklab, var(--accent) 45%, transparent);
 }
 .board::before {
@@ -561,6 +562,7 @@ button {
   content: "";
   position: absolute;
   inset: -1px;
+  border-radius: inherit;
   pointer-events: none;
   padding: 1px;
   background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--accent), transparent 70%);
@@ -572,8 +574,9 @@ button {
 }
 .board-tick {
   position: absolute;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
+  opacity: 0.8;
   border-color: var(--accent);
   pointer-events: none;
 }
@@ -628,3 +631,9 @@ button {
     animation: none;
   }
 }
+
+/* The ticks follow the board's rounded corners. */
+.board-tick.border-l-2.border-t-2 { border-top-left-radius: 14px; }
+.board-tick.border-r-2.border-t-2 { border-top-right-radius: 14px; }
+.board-tick.border-b-2.border-l-2 { border-bottom-left-radius: 14px; }
+.board-tick.border-b-2.border-r-2 { border-bottom-right-radius: 14px; }

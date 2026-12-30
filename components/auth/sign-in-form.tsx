@@ -77,7 +77,7 @@ export function SignInForm({
                   type="button"
                   disabled={busy !== null}
                   onClick={() => void signIn({ email: account.email, password: demo.password }, account.email)}
-                  className="group flex w-full items-center gap-3 rounded-none border border-line bg-panel px-3 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-accent hover:glow disabled:opacity-60"
+                  className="group flex w-full items-center gap-3 rounded-lg border border-line bg-panel px-3 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-accent hover:glow disabled:opacity-60"
                 >
                   <Avatar id={account.id} name={account.name} />
                   <span className="min-w-0 flex-1">

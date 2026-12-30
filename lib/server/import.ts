@@ -3,6 +3,7 @@ import type { JSONContent } from "@tiptap/core";
 import { ContentError, type DocContent, extractText, parseContent } from "@/lib/editor/content";
 import { documentExtensions } from "@/lib/editor/extensions";
 import { markdownToJson } from "@/lib/editor/markdown";
+import { ACCEPTED_EXTENSIONS, extensionOf, MAX_IMPORT_BYTES } from "@/lib/import-formats";
 
 import { AppError } from "./errors";
 
@@ -12,20 +13,7 @@ import { AppError } from "./errors";
  * can't show are dropped rather than stored.
  */
 
-/** Vercel functions accept bodies up to 4.5 MB; this leaves room for the multipart wrapper. */
-export const MAX_IMPORT_BYTES = 4 * 1024 * 1024;
-
-export const IMPORT_FORMATS = {
-  ".txt": "Plain text",
-  ".md": "Markdown",
-  ".markdown": "Markdown",
-  ".docx": "Word",
-} as const;
-
-export type ImportExtension = keyof typeof IMPORT_FORMATS;
-
-/** For the file picker and for messages, e.g. ".txt, .md, .docx". */
-export const ACCEPTED_EXTENSIONS = [".txt", ".md", ".docx"] as const;
+export { ACCEPTED_EXTENSIONS, extensionOf, MAX_IMPORT_BYTES } from "@/lib/import-formats";
 
 const ZIP_SIGNATURE = [0x50, 0x4b, 0x03, 0x04];
 
@@ -33,12 +21,6 @@ export class ImportError extends AppError {
   constructor(message: string, status = 422) {
     super(status, "import_failed", message);
   }
-}
-
-export function extensionOf(fileName: string): ImportExtension | undefined {
-  const match = /\.[^.]+$/.exec(fileName.toLowerCase());
-  const ext = match?.[0];
-  return ext && ext in IMPORT_FORMATS ? (ext as ImportExtension) : undefined;
 }
 
 /** "Q3 plan.final.docx" -> "Q3 plan.final" */

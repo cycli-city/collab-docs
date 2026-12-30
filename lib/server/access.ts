@@ -1,32 +1,16 @@
 import { and, eq } from "drizzle-orm";
 
 import type { Executor } from "@/lib/db/client";
-import { type Document, documents, documentShares, type ShareRole } from "@/lib/db/schema";
+import { type Action, can, type Role } from "@/lib/access-rules";
+import { type Document, documents, documentShares } from "@/lib/db/schema";
 
 import { documentNotFound, forbidden } from "./errors";
 
 /**
- * Every permission in the product is in this file. Routes and services ask `requireAccess`;
- * nothing else compares roles.
+ * Every permission check goes through `requireAccess`. The table of who may do what is in
+ * lib/access-rules.ts; nothing else compares roles.
  */
-export type Role = "owner" | ShareRole;
-
-export type Action =
-  | "read" // open, export, see who has access, see history
-  | "edit" // change content, rename, restore a version
-  | "share" // add people, change their role, remove them
-  | "delete";
-
-const ALLOWED: Record<Action, readonly Role[]> = {
-  read: ["owner", "editor", "viewer"],
-  edit: ["owner", "editor"],
-  share: ["owner"],
-  delete: ["owner"],
-};
-
-export function can(role: Role, action: Action): boolean {
-  return ALLOWED[action].includes(role);
-}
+export { type Action, can, type Role } from "@/lib/access-rules";
 
 const DENIED: Record<Exclude<Action, "read">, string> = {
   edit: "You can view this document but not edit it. Ask the owner for edit access.",

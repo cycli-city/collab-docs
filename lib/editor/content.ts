@@ -79,8 +79,14 @@ export function extractText(doc: JSONContent): string {
   return lines.join("\n");
 }
 
+/**
+ * The first words of the body text for the document list. Headings are skipped, because
+ * "Problem New patients spend…" reads worse than the sentence itself; a document that is only
+ * headings falls back to them.
+ */
 export function excerptOf(doc: JSONContent, length = 180): string {
-  const text = extractText(doc).replace(/\s+/g, " ").trim();
+  const body = { ...doc, content: doc.content?.filter((node) => node.type !== "heading") };
+  const text = (extractText(body) || extractText(doc)).replace(/\s+/g, " ").trim();
   if (text.length <= length) return text;
   const cut = text.slice(0, length);
   const lastSpace = cut.lastIndexOf(" ");

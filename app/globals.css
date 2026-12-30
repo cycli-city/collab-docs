@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+/*
+ * Margin's palette. Each colour has one job:
+ *   accent  = the thing you can do next (primary buttons, links, focus, "can edit")
+ *   warn    = needs your decision (a save conflict)
+ *   bad     = failed or destructive
+ * Everything else is ink on paper. Text colours meet WCAG AA on every surface they sit on.
+ */
+:root {
+  color-scheme: light dark;
+  --paper: #f6f5f1;
+  --canvas: #ecebe5;
+  --panel: #ffffff;
+  --sunk: #efede8;
+  --line: #e3e0d8;
+  --line-strong: #cbc7bc;
+  --ink: #1b1c1f;
+  --ink-2: #4c4e54;
+  --ink-3: #66686e;
+  --accent: #0d6b62;
+  --accent-hover: #0a5850;
+  --accent-soft: #dfeeea;
+  --accent-ink: #0a5850;
+  --on-accent: #ffffff;
+  --warn: #855000;
+  --warn-soft: #fbefd6;
+  --bad: #b42318;
+  --bad-soft: #fcebe9;
+  --ok: #1f7a43;
+  --page-shadow: 0 1px 2px rgb(27 28 31 / 0.06), 0 8px 24px -12px rgb(27 28 31 / 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121315;
+    --canvas: #0c0d0f;
+    --panel: #1a1b1e;
+    --sunk: #222327;
+    --line: #2d2f34;
+    --line-strong: #464950;
+    --ink: #ececea;
+    --ink-2: #b6b8bd;
+    --ink-3: #9b9da3;
+    --accent: #4fc2b5;
+    --accent-hover: #72d2c7;
+    --accent-soft: #123430;
+    --accent-ink: #84dbd0;
+    --on-accent: #04201d;
+    --warn: #f0b45e;
+    --warn-soft: #36270f;
+    --bad: #f4978e;
+    --bad-soft: #3b1916;
+    --ok: #74cf95;
+    --page-shadow: 0 0 0 1px var(--line), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-paper: var(--paper);
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-sunk: var(--sunk);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-ok: var(--ok);
+  --shadow-page: var(--page-shadow);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 28%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* ---------- The document ---------- */
+
+.doc {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  @media (width >= 40rem) {
+    font-size: 1.0625rem;
+  }
+}
+.doc:focus {
+  outline: none;
+}
+.doc > * + * {
+  margin-top: 0.85em;
+}
+.doc h1,
+.doc h2,
+.doc h3 {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.doc h1 {
+  font-size: 1.95em;
+  margin-top: 1.4em;
+}
+.doc h2 {
+  font-size: 1.45em;
+  margin-top: 1.5em;
+}
+.doc h3 {
+  font-size: 1.2em;
+  margin-top: 1.4em;
+}
+.doc > :first-child {
+  margin-top: 0;
+}
+.doc h1 + *,
+.doc h2 + *,
+.doc h3 + * {
+  margin-top: 0.5em;
+}
+.doc ul,
+.doc ol {
+  padding-left: 1.6em;
+}
+.doc ul {
+  list-style: disc;
+}
+.doc ul ul {
+  list-style: circle;
+}
+.doc ol {
+  list-style: decimal;
+}
+.doc li + li,
+.doc li > * + * {
+  margin-top: 0.3em;
+}
+.doc li::marker {
+  color: var(--ink-3);
+}
+.doc blockquote {
+  border-left: 3px solid var(--line-strong);
+  padding-left: 1em;
+  color: var(--ink-2);
+}
+.doc a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.doc code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  padding: 0.08em 0.32em;
+}
+.doc pre {
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.85em 1em;
+  overflow-x: auto;
+  line-height: 1.55;
+}
+.doc pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 0.86em;
+}
+.doc hr {
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  margin-block: 1.75em;
+}
+.doc s {
+  color: var(--ink-2);
+}
+.doc p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--ink-3);
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+
+/* ---------- Print: just the document, as the browser's "Save as PDF" sees it ---------- */
+
+@media print {
+  @page {
+    margin: 2cm;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  [data-print="hide"] {
+    display: none !important;
+  }
+  [data-print="page"] {
+    box-shadow: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    background: #fff !important;
+  }
+  .doc {
+    font-size: 11pt;
+    color: #000;
+  }
+  .doc a {
+    color: #000;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

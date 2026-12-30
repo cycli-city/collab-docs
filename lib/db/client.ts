@@ -1,3 +1,4 @@
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
@@ -55,6 +56,8 @@ async function connect(): Promise<Database> {
 /** Opens (or creates) a PGlite database and brings it up to the latest migration. */
 export async function openPglite(dataDir?: string): Promise<Database> {
   const { PGlite } = await import("@electric-sql/pglite");
+  // PGlite creates its own folder but not the ones above it (a fresh checkout has no .data/).
+  if (dataDir) await mkdir(path.dirname(dataDir), { recursive: true });
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");
   const client = new PGlite(dataDir);

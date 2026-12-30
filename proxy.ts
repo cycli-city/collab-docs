@@ -21,11 +21,14 @@ export function proxy(request: NextRequest) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    ...(dev ? [] : ["upgrade-insecure-requests"]),
+    // No upgrade-insecure-requests: Vercel already forces HTTPS (with HSTS), and the directive
+    // would break a production build served over http://localhost in tests.
   ].join("; ");
 
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);
+  // So a signed-out visit to a document link can return there after sign-in.
+  headers.set("x-pathname", request.nextUrl.pathname + request.nextUrl.search);
   headers.set("Content-Security-Policy", policy);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", policy);

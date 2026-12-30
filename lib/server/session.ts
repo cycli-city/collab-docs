@@ -1,6 +1,7 @@
 import "server-only";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { getDb } from "@/lib/db/client";
@@ -13,6 +14,18 @@ export const currentUser = cache(async (): Promise<PublicUser | null> => {
   if (!token) return null;
   return userForSession(await getDb(), token);
 });
+
+/**
+ * For pages: the signed-in person, or a redirect to sign-in that comes back here afterwards.
+ * Each page calls this itself, because Next.js renders a page alongside its layout, so a
+ * check in the layout alone can't stop the page from running.
+ */
+export async function requireUser(): Promise<PublicUser> {
+  const user = await currentUser();
+  if (user) return user;
+  const path = (await headers()).get("x-pathname") ?? "/";
+  redirect(path === "/" ? "/sign-in" : `/sign-in?next=${encodeURIComponent(path)}`);
+}
 
 export async function setSessionCookie(token: string, expiresAt: Date): Promise<void> {
   (await cookies()).set(SESSION_COOKIE, token, {

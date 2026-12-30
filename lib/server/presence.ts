@@ -5,6 +5,8 @@ import { z } from "zod";
 import type { Executor } from "@/lib/db/client";
 import { documents, presence, presenceMode, type PresenceMode, users } from "@/lib/db/schema";
 
+import { PRESENCE_TIMEOUT_SECONDS } from "@/lib/presence-timing";
+
 import { can, requireAccess } from "./access";
 
 /**
@@ -13,9 +15,7 @@ import { can, requireAccess } from "./access";
  * reloads them. A WebSocket would cut the delay from seconds to milliseconds; for documents
  * that are edited one person at a time, seconds are enough, and polling runs on any host.
  */
-export const HEARTBEAT_SECONDS = 5;
-/** Missing three check-ins in a row counts as gone (a closed laptop, a lost connection). */
-export const PRESENCE_TIMEOUT_SECONDS = 20;
+export { HEARTBEAT_SECONDS, PRESENCE_TIMEOUT_SECONDS } from "@/lib/presence-timing";
 
 export const heartbeatInput = z.object({ mode: z.enum(presenceMode.enumValues) });
 

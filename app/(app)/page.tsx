@@ -12,7 +12,7 @@ export default async function HomePage() {
   const { owned, shared } = await listDocuments(await getDb(), user.id);
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-line bg-paper">
         <div className="shell flex h-14 items-center justify-between gap-4">
           <Link href="/" aria-label="Margin, all documents" className="rounded-md">
             <Wordmark />

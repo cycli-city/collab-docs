@@ -85,7 +85,7 @@ describe("saving", () => {
     await saveContent(db, ava.id, id, { content, baseRevision: 1 });
     const saved = await getDocument(db, ava.id, id);
     expect(saved.content).toEqual(content);
-    expect(saved.excerpt).toBe("Bold both First"); // headings are left out of excerpts
+    expect(saved.excerpt).toBe("Bold both · First"); // headings are left out of excerpts
   });
 
   it("moves the revision forward by one on each save", async () => {

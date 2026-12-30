@@ -69,7 +69,7 @@ describe("plain text import", () => {
   it("handles Windows line endings and a byte-order mark", async () => {
     const bytes = new Uint8Array([0xef, 0xbb, 0xbf, ...encode("A\r\n\r\nB")]);
     const { content } = await convertFile({ name: "notes.txt", bytes });
-    expect(excerptOf(content)).toBe("A B");
+    expect(excerptOf(content)).toBe("A · B");
   });
 });
 

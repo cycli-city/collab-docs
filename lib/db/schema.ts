@@ -43,6 +43,20 @@ export const sessions = pgTable(
   (t) => [index().on(t.userId)],
 );
 
+/**
+ * Failed sign-ins, keyed by a hash of email and IP address together: enough to slow password
+ * guessing, without storing either in the clear or letting a stranger lock someone out.
+ */
+export const signInFailures = pgTable(
+  "sign_in_failures",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    key: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.key, t.createdAt)],
+);
+
 export const documents = pgTable(
   "documents",
   {

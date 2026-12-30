@@ -1,7 +1,7 @@
 "use client";
 
 import { Placeholder } from "@tiptap/extensions";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { type Editor, EditorContent, useEditor } from "@tiptap/react";
 import {
   ArrowLeft,
   Download,
@@ -87,8 +87,7 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
       setWords(countWords(e.state.doc.textBetween(0, e.state.doc.content.size, " ", " ")));
       if (focusWhenReady.current) {
         focusWhenReady.current = false;
-        e.view.focus();
-        e.commands.focus("start");
+        focusStart(e);
       }
     },
     onUpdate: ({ editor: e, transaction }) => {
@@ -125,7 +124,9 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
   // Someone else saved and this editor holds nothing unsaved: load their version.
   const onSnapshot = useCallback(
     async (snapshot: PresenceSnapshot) => {
-      if (!titleRef.current?.isEditing() && snapshot.title !== title) titleRef.current?.setFromServer(snapshot.title);
+      if (!titleRef.current?.isEditing() && snapshot.title !== title) {
+        titleRef.current?.setFromServer(snapshot.title, snapshot.updatedAt);
+      }
       if (snapshot.revision <= autosave.snapshot.revision || autosave.hasUnsavedChanges || reloading.current) return;
       reloading.current = true;
       try {
@@ -223,7 +224,7 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
-      <header className="sticky top-0 z-30 border-b border-line bg-panel/90 backdrop-blur-md" data-print="hide">
+      <header className="sticky top-0 z-30 border-b border-line bg-panel" data-print="hide">
         <div className="flex h-14 items-center gap-2 px-2 sm:gap-3 sm:px-4">
           <Tooltip label="All documents">
             <Link
@@ -240,6 +241,7 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
                 ref={titleRef}
                 documentId={initial.id}
                 initial={initial.title}
+                initialUpdatedAt={initial.updatedAt}
                 editable={canEdit}
                 onChange={setTitle}
                 onDone={() => {
@@ -247,10 +249,7 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
                     focusWhenReady.current = true;
                     return;
                   }
-                  // TipTap's focus() waits a frame; focus the view now so the next keystroke,
-                  // however fast, lands in the text and not in the title.
-                  editor.view.focus();
-                  editor.commands.focus("start");
+                  focusStart(editor);
                 }}
               />
             </div>
@@ -386,6 +385,16 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
       />
     </div>
   );
+}
+
+/**
+ * Puts the cursor at the start of the text, now. TipTap's own focus() waits a frame, which
+ * lets it take focus back from wherever the person went in the meantime, and lets the first
+ * keystroke after Enter land in the title.
+ */
+function focusStart(editor: Editor) {
+  editor.commands.setTextSelection(1);
+  editor.view.focus();
 }
 
 function countWords(text: string): number {

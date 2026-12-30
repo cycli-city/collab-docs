@@ -86,7 +86,13 @@ export function extractText(doc: JSONContent): string {
  */
 export function excerptOf(doc: JSONContent, length = 180): string {
   const body = { ...doc, content: doc.content?.filter((node) => node.type !== "heading") };
-  const text = (extractText(body) || extractText(doc)).replace(/\s+/g, " ").trim();
+  const lines = (extractText(body) || extractText(doc)).split("\n");
+  // List items rarely end in a full stop; a separator keeps them from running together.
+  const text = lines
+    .map((line, i) => (i === 0 ? "" : /[.!?:;]$/.test(lines[i - 1]!) ? " " : " · ") + line)
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
   if (text.length <= length) return text;
   const cut = text.slice(0, length);
   const lastSpace = cut.lastIndexOf(" ");

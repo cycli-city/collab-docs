@@ -1,15 +1,18 @@
 import { createHash, randomBytes } from "node:crypto";
 
-import { and, eq, gt, lt } from "drizzle-orm";
+import { and, count, eq, gt, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import type { Executor } from "@/lib/db/client";
-import { sessions, type User, users } from "@/lib/db/schema";
+import { sessions, signInFailures, type User, users } from "@/lib/db/schema";
 
 import { AppError } from "./errors";
 import { hashPassword, UNUSABLE_HASH, verifyPassword } from "./password";
 
 export const SESSION_COOKIE = "margin_session";
+/** Failed sign-ins allowed for one email from one address, per window. */
+export const MAX_SIGN_IN_FAILURES = 10;
+export const FAILURE_WINDOW_MINUTES = 15;
 export const SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 
 /** What the rest of the app may know about a person. Never includes the password hash. */
@@ -42,13 +45,32 @@ const hashToken = (token: string) => createHash("sha256").update(token).digest("
 export async function signIn(
   db: Executor,
   input: z.infer<typeof signInInput>,
+  client: { ip: string } = { ip: "unknown" },
 ): Promise<PublicUser> {
+  const key = createHash("sha256").update(`${input.email}\n${client.ip}`).digest("hex");
+  const recent = sql`now() - make_interval(mins => ${FAILURE_WINDOW_MINUTES})`;
+  const [failures] = await db
+    .select({ n: count() })
+    .from(signInFailures)
+    .where(and(eq(signInFailures.key, key), gt(signInFailures.createdAt, recent)));
+  if ((failures?.n ?? 0) >= MAX_SIGN_IN_FAILURES) {
+    throw new AppError(
+      429,
+      "too_many_attempts",
+      `Too many failed attempts. Wait ${FAILURE_WINDOW_MINUTES} minutes, then try again.`,
+    );
+  }
+
   const [user] = await db.select().from(users).where(eq(users.email, input.email)).limit(1);
   // Hash even for an unknown email, so response time doesn't reveal which emails have accounts.
   const valid = await verifyPassword(input.password, user?.passwordHash ?? UNUSABLE_HASH);
   if (!user || !valid) {
+    await db.insert(signInFailures).values({ key });
     throw new AppError(401, "invalid_credentials", "That email and password don't match.");
   }
+  await db.delete(signInFailures).where(eq(signInFailures.key, key));
+  // Old rows from anyone are no longer needed once their window has passed.
+  await db.delete(signInFailures).where(lt(signInFailures.createdAt, recent));
   return toPublicUser(user);
 }
 

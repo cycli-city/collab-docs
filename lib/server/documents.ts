@@ -157,16 +157,17 @@ export async function renameDocument(
   userId: string,
   id: string,
   rawTitle: unknown,
-): Promise<{ title: string }> {
+): Promise<{ title: string; updatedAt: string }> {
   await requireAccess(db, userId, id, "edit");
   const parsed = titleSchema.safeParse(rawTitle);
   if (!parsed.success) throw badRequest(parsed.error.issues[0]?.message ?? "Invalid title.");
   // A rename is not a content change, so it doesn't move the revision or conflict with edits.
-  await db
+  const [row] = await db
     .update(documents)
     .set({ title: parsed.data, updatedAt: sql`now()`, updatedBy: userId })
-    .where(eq(documents.id, id));
-  return { title: parsed.data };
+    .where(eq(documents.id, id))
+    .returning({ updatedAt: documents.updatedAt });
+  return { title: parsed.data, updatedAt: row!.updatedAt.toISOString() };
 }
 
 /**

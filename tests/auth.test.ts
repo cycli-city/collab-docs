@@ -71,6 +71,26 @@ describe("accounts and sessions", () => {
     expect(await unknown).toBe("That email and password don't match.");
   });
 
+  it("slows password guessing: after 10 failures, even the right password waits", async () => {
+    await signUp(db, signUpInput.parse({ name: "Ivy", email: "ivy@example.com", password: "long enough" }));
+    const attacker = { ip: "203.0.113.9" };
+    for (let i = 0; i < 10; i++) {
+      expect(await status(signIn(db, { email: "ivy@example.com", password: `guess ${i}` }, attacker))).toBe(401);
+    }
+    expect(await status(signIn(db, { email: "ivy@example.com", password: "long enough" }, attacker))).toBe(429);
+    // Ivy, from her own address, is not locked out by someone else's guessing.
+    expect(await status(signIn(db, { email: "ivy@example.com", password: "long enough" }, { ip: "198.51.100.4" }))).toBe(200);
+  });
+
+  it("clears the count after a successful sign-in", async () => {
+    await signUp(db, signUpInput.parse({ name: "Jo", email: "jo@example.com", password: "long enough" }));
+    const me = { ip: "198.51.100.7" };
+    for (let i = 0; i < 9; i++) await status(signIn(db, { email: "jo@example.com", password: "typo" }, me));
+    expect(await status(signIn(db, { email: "jo@example.com", password: "long enough" }, me))).toBe(200);
+    expect(await status(signIn(db, { email: "jo@example.com", password: "typo" }, me))).toBe(401);
+    expect(await status(signIn(db, { email: "jo@example.com", password: "long enough" }, me))).toBe(200);
+  });
+
   it("requires passwords of at least 8 characters", () => {
     const result = signUpInput.safeParse({ name: "G", email: "g@example.com", password: "short" });
     expect(result.error?.issues[0]?.message).toBe("Use at least 8 characters.");

@@ -5,7 +5,12 @@ import { toast } from "sonner";
 
 import { api, ApiError, redirectToSignIn } from "@/lib/client/api";
 
-export type TitleFieldHandle = { focus: () => void; isEditing: () => boolean; setFromServer: (title: string) => void };
+export type TitleFieldHandle = {
+  focus: () => void;
+  isEditing: () => boolean;
+  /** A title someone else may have set. Ignored unless it is newer than our own last rename. */
+  setFromServer: (title: string, updatedAt: string) => void;
+};
 
 /**
  * The document's name, edited in place. Renames save on their own short timer and never
@@ -13,10 +18,19 @@ export type TitleFieldHandle = { focus: () => void; isEditing: () => boolean; se
  */
 export const TitleField = forwardRef<
   TitleFieldHandle,
-  { documentId: string; initial: string; editable: boolean; onChange: (title: string) => void; onDone: () => void }
->(function TitleField({ documentId, initial, editable, onChange, onDone }, ref) {
+  {
+    documentId: string;
+    initial: string;
+    initialUpdatedAt: string;
+    editable: boolean;
+    onChange: (title: string) => void;
+    onDone: () => void;
+  }
+>(function TitleField({ documentId, initial, initialUpdatedAt, editable, onChange, onDone }, ref) {
   const [value, setValue] = useState(initial);
   const saved = useRef(initial);
+  /** When our last rename landed. A check-in sent before it carries an older title. */
+  const savedAt = useRef(initialUpdatedAt);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const input = useRef<HTMLInputElement>(null);
 
@@ -25,25 +39,47 @@ export const TitleField = forwardRef<
       input.current?.focus();
       input.current?.select();
     },
-    isEditing: () => document.activeElement === input.current || saved.current !== value,
-    setFromServer: (title) => {
+    isEditing: () => document.activeElement === input.current || saved.current !== latest.current,
+    setFromServer: (title, updatedAt) => {
+      if (updatedAt <= savedAt.current) return;
+      savedAt.current = updatedAt;
       saved.current = title;
+      latest.current = title;
       setValue(title);
       onChange(title);
     },
   }));
 
-  async function save(next: string) {
+  /**
+   * Renames go out one at a time, and each sends whatever is in the box *when it goes out*.
+   * Enter, blur and the typing timer can all ask for a save; however their requests interleave,
+   * the last word is what the person last typed, and repeats of the saved title are skipped.
+   */
+  const latest = useRef(initial);
+  const queue = useRef<Promise<void>>(Promise.resolve());
+
+  function save(): Promise<void> {
     clearTimeout(timer.current);
-    if (next === saved.current) return;
+    queue.current = queue.current.then(send);
+    return queue.current;
+  }
+
+  async function send() {
+    const next = latest.current;
+    const wanted = next.replace(/\s+/g, " ").trim() || "Untitled document";
+    if (wanted === saved.current) return;
     try {
-      const { title } = await api<{ title: string }>(`/api/documents/${documentId}`, {
+      const { title, updatedAt } = await api<{ title: string; updatedAt: string }>(`/api/documents/${documentId}`, {
         method: "PATCH",
         json: { title: next },
       });
       saved.current = title;
-      // The server tidies whitespace and fills in a blank title; show what it stored.
-      if (document.activeElement !== input.current) setValue(title);
+      savedAt.current = updatedAt;
+      // The server tidies whitespace and fills in a blank title; show it once they've moved on.
+      if (document.activeElement !== input.current && latest.current === next) {
+        latest.current = title;
+        setValue(title);
+      }
       onChange(title);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) return redirectToSignIn();
@@ -65,20 +101,25 @@ export const TitleField = forwardRef<
       maxLength={200}
       onChange={(e) => {
         const next = e.target.value;
+        latest.current = next;
         setValue(next);
         onChange(next || "Untitled document");
         clearTimeout(timer.current);
-        timer.current = setTimeout(() => void save(next), 800);
+        timer.current = setTimeout(() => void save(), 800);
       }}
       onBlur={() => {
-        void save(value).then(() => {
-          if (!value.trim()) setValue(saved.current);
+        void save().then(() => {
+          // A blank title shows what was stored for it once the person has moved on.
+          if (!latest.current.trim() && document.activeElement !== input.current) {
+            latest.current = saved.current;
+            setValue(saved.current);
+          }
         });
       }}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === "Escape") {
           e.preventDefault();
-          void save(value);
+          void save();
           onDone();
         }
       }}

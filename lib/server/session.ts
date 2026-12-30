@@ -24,7 +24,8 @@ export async function requireUser(): Promise<PublicUser> {
   const user = await currentUser();
   if (user) return user;
   const path = (await headers()).get("x-pathname") ?? "/";
-  redirect(path === "/" ? "/sign-in" : `/sign-in?next=${encodeURIComponent(path)}`);
+  // A signed-out visit to the front door gets the product page; deep links go to sign-in and back.
+  redirect(path === "/" ? "/welcome" : `/sign-in?next=${encodeURIComponent(path)}`);
 }
 
 export async function setSessionCookie(token: string, expiresAt: Date): Promise<void> {

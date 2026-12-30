@@ -32,7 +32,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
 }
 
 /** A looping vignette of one moment of collaboration. Decorative; hidden from screen readers. */
-function Scene() {
+export function Scene() {
   return (
     <div className="scene relative mt-12 h-[26rem] [perspective:1400px]">
       <div className="scene-page absolute top-0 left-6 w-[30rem] rounded-2xl border border-line bg-panel p-8 shadow-page">

@@ -4,6 +4,8 @@ import { AVA, editorOf, expectAccessible, expectNoSidewaysScroll, signIn } from 
 
 test("sign in with a demo account, see owned and shared documents apart, sign out @phone", async ({ page }) => {
   await page.goto("/");
+  await expect(page).toHaveURL("/welcome");
+  await page.getByRole("link", { name: "Try the live demo" }).first().click();
   await expect(page).toHaveURL("/sign-in");
   await page.getByRole("button", { name: `Continue as ${AVA.name}` }).click();
   await expect(page).toHaveURL("/");
@@ -18,7 +20,7 @@ test("sign in with a demo account, see owned and shared documents apart, sign ou
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/sign-in");
   await page.goto("/");
-  await expect(page).toHaveURL("/sign-in");
+  await expect(page).toHaveURL("/welcome");
 });
 
 test("a wrong password is refused without saying which part was wrong", async ({ page }) => {
@@ -68,6 +70,10 @@ test("pages carry a strict content security policy", async ({ page }) => {
 for (const scheme of ["light", "dark"] as const) {
   test(`no accessibility violations on any screen, in ${scheme} mode @phone`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
+    await page.goto("/welcome");
+    await expectAccessible(page);
+    await expectNoSidewaysScroll(page);
+
     await page.goto("/sign-in");
     await expectAccessible(page);
     await expectNoSidewaysScroll(page);

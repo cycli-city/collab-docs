@@ -8,9 +8,10 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/cn";
 
 export type Mode = "light" | "dark" | "system";
-export type Accent = "aurora" | "lagoon" | "sunset" | "volt";
+export type Accent = "signal" | "aurora" | "lagoon" | "sunset" | "volt";
 
 export const ACCENTS: { id: Accent; name: string; swatch: [string, string] }[] = [
+  { id: "signal", name: "Signal", swatch: ["#ff5a1f", "#1a1a1a"] },
   { id: "aurora", name: "Aurora", swatch: ["#7c5cff", "#e879f9"] },
   { id: "lagoon", name: "Lagoon", swatch: ["#22d3ee", "#818cf8"] },
   { id: "sunset", name: "Sunset", swatch: ["#ff6b9a", "#fb923c"] },
@@ -23,7 +24,7 @@ const STORAGE_KEY = "margin-theme";
  * Runs before the first paint (inline, with the CSP nonce), so the page never flashes the
  * wrong theme. Kept tiny and dependency-free on purpose.
  */
-export const THEME_SCRIPT = `(function(){try{var s=JSON.parse(localStorage.getItem("${STORAGE_KEY}")||"{}");var m=s.mode||"system";var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var e=document.documentElement;e.dataset.mode=d?"dark":"light";e.dataset.accent=s.accent||"aurora";}catch(_){}})();`;
+export const THEME_SCRIPT = `(function(){try{var s=JSON.parse(localStorage.getItem("${STORAGE_KEY}")||"{}");var m=s.mode||"system";var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var e=document.documentElement;e.dataset.mode=d?"dark":"light";e.dataset.accent=s.accent||"signal";}catch(_){}})();`;
 
 type Theme = { mode: Mode; accent: Accent; setMode: (m: Mode) => void; setAccent: (a: Accent) => void };
 const ThemeContext = createContext<Theme | null>(null);
@@ -37,14 +38,14 @@ function apply(mode: Mode, accent: Accent) {
 function stored(): { mode: Mode; accent: Accent } {
   try {
     const value = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<{ mode: Mode; accent: Accent }>;
-    return { mode: value.mode ?? "system", accent: value.accent ?? "aurora" };
+    return { mode: value.mode ?? "system", accent: value.accent ?? "signal" };
   } catch {
-    return { mode: "system", accent: "aurora" };
+    return { mode: "system", accent: "signal" };
   }
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<{ mode: Mode; accent: Accent }>({ mode: "system", accent: "aurora" });
+  const [theme, setTheme] = useState<{ mode: Mode; accent: Accent }>({ mode: "system", accent: "signal" });
 
   // Read what the inline script already applied; there is nothing to set during render.
   useEffect(() => {
@@ -131,7 +132,7 @@ export function AppearanceMenu() {
             ))}
           </div>
           <p className="mt-4 text-xs font-medium text-ink-3">Accent</p>
-          <div role="radiogroup" aria-label="Accent colour" className="mt-2 grid grid-cols-4 gap-2">
+          <div role="radiogroup" aria-label="Accent colour" className="mt-2 grid grid-cols-5 gap-1.5">
             {ACCENTS.map(({ id, name, swatch }) => (
               <button
                 key={id}
@@ -144,7 +145,7 @@ export function AppearanceMenu() {
               >
                 <span
                   className={cn(
-                    "relative flex size-10 items-center justify-center rounded-full ring-2 ring-offset-2 ring-offset-panel transition-transform group-hover:scale-105",
+                    "relative flex size-9 items-center justify-center rounded-full ring-2 ring-offset-2 ring-offset-panel transition-transform group-hover:scale-105",
                     accent === id ? "ring-ink" : "ring-transparent",
                   )}
                   style={{ background: `linear-gradient(135deg, ${swatch[0]}, ${swatch[1]})` }}

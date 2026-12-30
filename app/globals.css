@@ -14,16 +14,16 @@
  */
 :root {
   color-scheme: light;
-  --paper: #f6f6fb;
-  --canvas: #ececf6;
+  --paper: #f5f5f3;
+  --canvas: #ebebe8;
   --panel: #ffffff;
   --glass: rgb(255 255 255 / 0.85);
-  --sunk: #f1f1f8;
-  --line: #e2e2ee;
-  --line-strong: #c9c9db;
-  --ink: #12122a;
-  --ink-2: #474766;
-  --ink-3: #5f5f7c;
+  --sunk: #efefec;
+  --line: #e2e2de;
+  --line-strong: #c8c8c2;
+  --ink: #141414;
+  --ink-2: #4a4a46;
+  --ink-3: #63635e;
   --on-accent: #ffffff;
   --warn: #8a4b00;
   --warn-soft: #fff1d6;
@@ -34,30 +34,31 @@
   --comment-strong: #ffdc7a;
   --comment-line: #d39a12;
   --page-shadow: 0 1px 2px rgb(18 18 42 / 0.06), 0 18px 48px -24px rgb(52 40 140 / 0.28);
-  --aurora-strength: 0.3;
+  --aurora-strength: 0.14;
   /* Aurora (default) */
   --accent: #6246ea;
   --accent-2: #c026d3;
   --accent-ink: #4f2fd1;
   --accent-soft: #ecebff;
 }
+:root[data-accent="signal"] { --accent: #c2410c; --accent-2: #e11d48; --accent-ink: #b33b0b; --accent-soft: #fdece3; }
 :root[data-accent="lagoon"] { --accent: #0e7490; --accent-2: #4f46e5; --accent-ink: #0b6176; --accent-soft: #dcf5fa; }
 :root[data-accent="sunset"] { --accent: #c2255c; --accent-2: #ea580c; --accent-ink: #a81e50; --accent-soft: #fde7ef; }
 :root[data-accent="volt"] { --accent: #3d7a0c; --accent-2: #0d9488; --accent-ink: #346a09; --accent-soft: #eaf7d6; }
 
 :root[data-mode="dark"] {
   color-scheme: dark;
-  --paper: #0a0a12;
-  --canvas: #07070d;
-  --panel: #13131f;
-  --glass: rgb(19 19 31 / 0.88);
-  --sunk: #1b1b2b;
-  --line: #262638;
-  --line-strong: #3a3a55;
-  --ink: #f2f1ff;
-  --ink-2: #bdbcd8;
-  --ink-3: #9493b3;
-  --on-accent: #0a0a12;
+  --paper: #0a0a0a;
+  --canvas: #050505;
+  --panel: #141414;
+  --glass: rgb(20 20 20 / 0.88);
+  --sunk: #1c1c1c;
+  --line: #2a2a2a;
+  --line-strong: #404040;
+  --ink: #f4f4f2;
+  --ink-2: #bdbdb8;
+  --ink-3: #94948f;
+  --on-accent: #0a0a0a;
   --warn: #f5b65e;
   --warn-soft: #34260f;
   --bad: #ff8f8f;
@@ -67,12 +68,13 @@
   --comment-strong: #5e4813;
   --comment-line: #e2ac45;
   --page-shadow: 0 0 0 1px var(--line), 0 24px 60px -30px rgb(0 0 0 / 0.8);
-  --aurora-strength: 0.42;
+  --aurora-strength: 0.2;
   --accent: #a998ff;
   --accent-2: #f0abfc;
   --accent-ink: #c0b4ff;
   --accent-soft: #211c44;
 }
+:root[data-mode="dark"][data-accent="signal"] { --accent: #ff5a1f; --accent-2: #ff8a4c; --accent-ink: #ff7a45; --accent-soft: #2a150c; }
 :root[data-mode="dark"][data-accent="lagoon"] { --accent: #3ad7f0; --accent-2: #818cf8; --accent-ink: #79e6f7; --accent-soft: #0b2a33; }
 :root[data-mode="dark"][data-accent="sunset"] { --accent: #ff7aa5; --accent-2: #fdba74; --accent-ink: #ffa3c0; --accent-soft: #3a1426; }
 :root[data-mode="dark"][data-accent="volt"] { --accent: #b4f050; --accent-2: #5eead4; --accent-ink: #c8f57f; --accent-soft: #1d2b0c; }
@@ -112,6 +114,9 @@
   body {
     background: var(--paper);
     color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-optical-sizing: auto;
     transition: background-color 200ms ease, color 200ms ease;
     font-feature-settings: "ss01", "cv11";
   }
@@ -169,6 +174,15 @@
 
 @utility glow {
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent), 0 8px 28px -8px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+/* Small engineering labels: monospace, spaced, quiet. */
+@utility mono-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
 @utility shell {
@@ -467,4 +481,36 @@
 .bubble-btn svg {
   width: 0.95rem;
   height: 0.95rem;
+}
+
+/* ---------- Smoothness ---------- */
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+/* Opacity only: a transform here would make fixed elements (the dock) jump during the entrance. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+}
+.page-enter {
+  animation: page-enter 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The server can't know about reduced motion, so entrance animations may start; this ends them. */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
 }

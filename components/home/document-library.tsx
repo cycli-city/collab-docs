@@ -121,22 +121,24 @@ export function DocumentLibrary({ owned, shared }: { owned: DocumentCard[]; shar
   return (
     <MotionConfig reducedMotion="user">
       <motion.section
+        data-reveal
         initial={still ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
         className="pt-4"
       >
-        <p className="text-sm font-medium text-ink-3" suppressHydrationWarning>
+        <p className="mono-label" suppressHydrationWarning>
           {hello}, {firstName}
         </p>
-        <h1 className="mt-1 text-[2.4rem] leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl">
-          Your <span className="text-gradient">desk</span>
+        <h1 className="mt-2 text-[2.6rem] leading-[1.05] font-extralight tracking-tight lowercase sm:text-6xl">
+          your <span className="text-accent-ink">desk</span>
         </h1>
         {pulse.length > 0 ? (
           <ul aria-label="What's happening" className="mt-6 flex flex-wrap gap-2">
             {pulse.map((p, i) => (
               <motion.li
                 key={p.key}
+                data-reveal
                 initial={still ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.15 + i * 0.06 }}
@@ -306,7 +308,7 @@ function Shelf({
   const id = title.toLowerCase().replace(/\W+/g, "-");
   return (
     <section aria-labelledby={id} className={className}>
-      <h2 id={id} className="flex items-center gap-2.5 text-sm font-semibold text-ink-2">
+      <h2 id={id} className="mono-label flex items-center gap-2.5">
         {title}
         <span className="rounded-full bg-sunk px-2 py-0.5 text-xs font-medium text-ink-3 tabular-nums">{count}</span>
         <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-line to-transparent" />
@@ -354,6 +356,7 @@ function Sheet({ doc, index }: { doc: DocumentCard; index: number }) {
 
   return (
     <motion.li
+      data-reveal
       initial={still ? false : { opacity: 0, y: 14, rotate: 0 }}
       animate={{ opacity: 1, y: 0, rotate: still ? 0 : tilt }}
       whileHover={{ y: -6, rotate: 0, transition: { type: "spring", stiffness: 300, damping: 22 } }}

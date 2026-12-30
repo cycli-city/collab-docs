@@ -1,0 +1,18 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local database (PGlite) and test output
+.data/
+test-results/
+playwright-report/
+coverage/
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+.vercel

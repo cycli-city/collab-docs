@@ -40,7 +40,7 @@ export function SignUpForm() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Create an account</h1>
+      <h1 className="text-3xl font-extrabold tracking-[-0.03em]">Create an account</h1>
       <p className="mt-1.5 text-ink-2">
         Already have one?{" "}
         <Link href="/sign-in" className="font-medium text-accent-ink underline-offset-4 hover:underline">

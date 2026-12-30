@@ -34,7 +34,8 @@
   --comment-strong: #ffdc7a;
   --comment-line: #d39a12;
   --page-shadow: 0 1px 2px rgb(18 18 42 / 0.06), 0 18px 48px -24px rgb(52 40 140 / 0.28);
-  --aurora-strength: 0.14;
+  --aurora-strength: 0.22;
+  --grid-line: rgb(20 20 20 / 0.07);
   /* Aurora (default) */
   --accent: #6246ea;
   --accent-2: #c026d3;
@@ -68,7 +69,8 @@
   --comment-strong: #5e4813;
   --comment-line: #e2ac45;
   --page-shadow: 0 0 0 1px var(--line), 0 24px 60px -30px rgb(0 0 0 / 0.8);
-  --aurora-strength: 0.2;
+  --aurora-strength: 0.34;
+  --grid-line: rgb(255 255 255 / 0.06);
   --accent: #a998ff;
   --accent-2: #f0abfc;
   --accent-ink: #c0b4ff;
@@ -152,6 +154,20 @@
       radial-gradient(36vmax 28vmax at 90% 10%, color-mix(in oklab, var(--accent-2) calc(var(--aurora-strength) * 90%), transparent), transparent 70%),
       radial-gradient(30vmax 24vmax at 60% 100%, color-mix(in oklab, var(--accent) calc(var(--aurora-strength) * 60%), transparent), transparent 70%);
     animation: aurora-drift 24s ease-in-out infinite alternate;
+  }
+  /* A fine engineering grid that slowly pans, fading out toward the edges. */
+  &::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, black 30%, transparent 85%);
+    animation: grid-pan 40s linear infinite;
   }
 }
 
@@ -512,5 +528,103 @@ button {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+}
+
+@keyframes grid-pan {
+  to {
+    background-position: 64px 64px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora::before,
+  .aurora::after {
+    animation: none;
+  }
+}
+
+/* The sign-in board: square-cornered glass with engineering corner ticks. */
+.board {
+  position: relative;
+  background: color-mix(in oklab, var(--panel) 86%, transparent);
+  backdrop-filter: saturate(1.5) blur(18px);
+  border: 1px solid color-mix(in oklab, var(--line-strong) 70%, transparent);
+  box-shadow: 0 40px 120px -40px color-mix(in oklab, var(--accent) 45%, transparent);
+}
+.board::before {
+  /* A glow on the board's edge that follows the pointer. */
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--accent), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: var(--glow, 0.55);
+  transition: opacity 300ms;
+}
+.board-tick {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--accent);
+  pointer-events: none;
+}
+
+/* ---------- Water: slow floating, a breathing shadow, a ripple through the history bar ---------- */
+/* `translate` composes with motion's inline `transform`, so floating never fights the entrance. */
+@keyframes float-soft {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -7px;
+  }
+}
+@keyframes board-float {
+  0%,
+  100% {
+    translate: 0 0;
+    box-shadow: 0 40px 110px -40px color-mix(in oklab, var(--accent) 40%, transparent), 0 18px 40px -24px rgb(0 0 0 / 0.5);
+  }
+  50% {
+    translate: 0 -10px;
+    box-shadow: 0 60px 140px -44px color-mix(in oklab, var(--accent) 55%, transparent), 0 34px 60px -30px rgb(0 0 0 / 0.45);
+  }
+}
+@keyframes wave {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1 0.82;
+  }
+}
+.board {
+  animation:
+    pop-in 400ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    board-float 7s ease-in-out 400ms infinite;
+}
+.float-soft {
+  animation: float-soft 6.5s ease-in-out infinite;
+}
+.wave-bar {
+  transform-origin: bottom;
+  animation: wave 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board,
+  .float-soft,
+  .wave-bar {
+    animation: none;
   }
 }

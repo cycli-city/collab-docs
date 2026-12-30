@@ -54,7 +54,7 @@ export function SignInForm({
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
+      <h1 className="text-3xl font-extrabold tracking-[-0.03em]">Sign in</h1>
       <p className="mt-1.5 text-ink-2">
         New here?{" "}
         <Link href="/sign-up" className="font-medium text-accent-ink underline-offset-4 hover:underline">
@@ -77,7 +77,7 @@ export function SignInForm({
                   type="button"
                   disabled={busy !== null}
                   onClick={() => void signIn({ email: account.email, password: demo.password }, account.email)}
-                  className="group flex w-full items-center gap-3 rounded-xl border border-line bg-panel px-3 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-accent hover:glow disabled:opacity-60"
+                  className="group flex w-full items-center gap-3 rounded-none border border-line bg-panel px-3 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-accent hover:glow disabled:opacity-60"
                 >
                   <Avatar id={account.id} name={account.name} />
                   <span className="min-w-0 flex-1">

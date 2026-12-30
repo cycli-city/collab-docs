@@ -127,10 +127,17 @@ export function DocumentLibrary({ owned, shared }: { owned: DocumentCard[]; shar
         transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
         className="pt-4"
       >
-        <p className="mono-label" suppressHydrationWarning>
-          {hello}, {firstName}
-        </p>
-        <h1 className="mt-2 text-[2.6rem] leading-[1.05] font-extralight tracking-tight lowercase sm:text-6xl">
+        <div className="mono-label flex items-start justify-between gap-6">
+          <span suppressHydrationWarning>
+            {hello}, {firstName}
+          </span>
+          <span aria-hidden className="hidden text-right sm:block">
+            {owned.length} owned · {shared.length} shared
+            <br />
+            {all.reduce((n, d) => n + d.openComments, 0)} open comments
+          </span>
+        </div>
+        <h1 className="mt-2 text-[2.6rem] leading-[1] font-black tracking-[-0.045em] lowercase sm:text-7xl">
           your <span className="text-accent-ink">desk</span>
         </h1>
         {pulse.length > 0 ? (
@@ -357,11 +364,12 @@ function Sheet({ doc, index }: { doc: DocumentCard; index: number }) {
   return (
     <motion.li
       data-reveal
+      style={{ animationDelay: `${-index * 1.7}s` }}
       initial={still ? false : { opacity: 0, y: 14, rotate: 0 }}
       animate={{ opacity: 1, y: 0, rotate: still ? 0 : tilt }}
       whileHover={{ y: -6, rotate: 0, transition: { type: "spring", stiffness: 300, damping: 22 } }}
       transition={{ delay: 0.05 * index, duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
-      className="group relative"
+      className="float-soft group relative"
     >
       <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-panel shadow-page transition-shadow group-hover:glow">
         <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: `linear-gradient(${spine}, color-mix(in oklab, ${spine} 40%, var(--accent-2)))` }} />

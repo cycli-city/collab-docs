@@ -82,7 +82,7 @@ export default async function WelcomePage() {
             </p>
             <TextReveal
               text="write together. lose nothing."
-              className="mt-5 text-[2.8rem] leading-[1.05] font-extralight tracking-tight lowercase sm:text-7xl"
+              className="mt-5 text-[2.8rem] leading-[0.95] font-black tracking-[-0.045em] lowercase sm:text-7xl lg:text-8xl"
             />
             <p className="mx-auto mt-6 max-w-xl text-pretty text-ink-2">
               Shared documents with presence, conflict-safe saves, comments that stay put, and an AI that only ever
@@ -108,8 +108,8 @@ export default async function WelcomePage() {
               {Array.from({ length: 12 }, (_, i) => (
                 <span
                   key={i}
-                  className="transition-transform duration-500 hover:scale-y-105"
-                  style={{ background: `color-mix(in oklab, var(--ink) ${6 + i * 7.5}%, var(--paper))` }}
+                  className="wave-bar"
+                  style={{ background: `color-mix(in oklab, var(--ink) ${6 + i * 7.5}%, var(--paper))`, animationDelay: `${i * 0.14}s` }}
                 />
               ))}
             </div>
@@ -154,7 +154,7 @@ export default async function WelcomePage() {
         <section id="features" aria-labelledby="features-heading" className="shell scroll-mt-20 py-20">
           <Reveal>
             <p className="mono-label">features</p>
-            <h2 id="features-heading" className="mt-3 max-w-2xl text-4xl font-light tracking-tight text-balance lowercase sm:text-5xl">
+            <h2 id="features-heading" className="mt-3 max-w-2xl text-4xl font-extrabold tracking-[-0.035em] text-balance lowercase sm:text-5xl">
               Depth where it matters, not a hundred half-features.
             </h2>
           </Reveal>
@@ -196,7 +196,7 @@ export default async function WelcomePage() {
               <div className="glass relative overflow-hidden rounded-3xl border border-line p-8 sm:p-12">
                 <span aria-hidden className="bg-accent-gradient absolute -top-24 -right-24 size-72 rounded-full opacity-20 blur-3xl" />
                 <p className="mono-label">engineered like production</p>
-                <h2 id="trust-heading" className="mt-3 max-w-2xl text-3xl font-light tracking-tight lowercase sm:text-5xl">
+                <h2 id="trust-heading" className="mt-3 max-w-2xl text-3xl font-extrabold tracking-[-0.035em] lowercase sm:text-5xl">
                   Security, privacy and quality aren&apos;t a later phase.
                 </h2>
                 <dl className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -219,7 +219,7 @@ export default async function WelcomePage() {
         {/* How it works */}
         <section id="how" aria-labelledby="how-heading" className="shell scroll-mt-20 py-20">
           <Reveal>
-            <h2 id="how-heading" className="text-center text-4xl font-light tracking-tight lowercase sm:text-5xl">up and running in a minute</h2>
+            <h2 id="how-heading" className="text-center text-4xl font-extrabold tracking-[-0.035em] lowercase sm:text-5xl">up and running in a minute</h2>
           </Reveal>
           <ol className="mt-12 grid gap-5 md:grid-cols-3">
             {[
@@ -246,7 +246,7 @@ export default async function WelcomePage() {
         <section className="shell pb-24">
           <Reveal>
             <div className="bg-accent-gradient relative overflow-hidden rounded-3xl px-8 py-14 text-center text-on-accent sm:px-16">
-              <h2 className="text-4xl font-light tracking-tight text-balance lowercase sm:text-5xl">see it for yourself.</h2>
+              <h2 className="text-4xl font-extrabold tracking-[-0.035em] text-balance lowercase sm:text-5xl">see it for yourself.</h2>
               <p className="mx-auto mt-3 max-w-lg opacity-90">
                 One click signs you in. Open a second window as someone else and watch it all work together.
               </p>

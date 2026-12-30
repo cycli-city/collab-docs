@@ -1,32 +1,62 @@
 import { Check, MessageSquare, Sparkles } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Wordmark } from "@/components/brand";
 
+import { Board } from "./board";
+
 /**
- * Sign-in and sign-up. The right side is the product in motion, not a feature list: a page
- * where a collaborator types, a comment lands, the assistant suggests, and it all saves.
+ * Sign-in and sign-up, centred like a product page: quiet labels in the corners, one light
+ * line, the form, and the version-history bar dissolving into the foot of the page.
  */
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <main id="main" className="aurora grid min-h-dvh grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <section className="relative z-10 flex min-h-dvh flex-col px-5 py-8 sm:px-10 lg:px-16">
-        <Wordmark />
-        <div className="mx-auto w-full max-w-sm flex-1 pt-10 lg:flex lg:flex-col lg:justify-center lg:pt-0">
-          <div className="glass animate-pop rounded-3xl border border-line p-6 shadow-2xl sm:p-8">{children}</div>
+    <main id="main" className="aurora relative flex min-h-dvh flex-col overflow-x-clip">
+      <div className="shell flex items-start justify-between gap-6 pt-6">
+        <Link href="/welcome" aria-label="Margin, home" className="rounded-md">
+          <Wordmark />
+        </Link>
+        <span aria-hidden className="mono-label hidden text-center md:block">
+          write · import · share
+          <br />
+          comment · restore · ask ai
+        </span>
+        <span aria-hidden className="mono-label text-right">
+          v1.0 · 2026
+          <br />
+          live demo
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col items-center justify-center px-5 py-10">
+        <p aria-hidden className="inline-flex items-center gap-2 font-mono text-sm text-ink-2">
+          <span className="inline-flex size-6 items-center justify-center rounded border border-line-strong text-[10px]">M</span>
+          margin
+        </p>
+        <p
+          aria-hidden
+          className="mt-5 text-center text-[2.6rem] leading-[0.92] font-black tracking-[-0.045em] lowercase sm:text-6xl lg:text-7xl xl:text-[5.5rem]"
+        >
+          write together.
+          <br className="sm:hidden" /> <span className="text-accent-ink">lose nothing.</span>
+        </p>
+        <Board>{children}</Board>
+      </div>
+
+      <div className="shell pb-6">
+        <div
+          aria-hidden
+          className="grid h-8 grid-cols-12 overflow-hidden rounded-sm [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+        >
+          {Array.from({ length: 12 }, (_, i) => (
+            <span key={i} className="wave-bar" style={{ background: `color-mix(in oklab, var(--ink) ${6 + i * 7.5}%, var(--paper))`, animationDelay: `${i * 0.14}s` }} />
+          ))}
         </div>
-        <p className="mt-8 text-center text-xs text-ink-3 lg:text-left">
+        <p className="mt-3 text-center text-xs text-ink-3">
           A demo product. Don&apos;t store patient or other personal health information.
         </p>
-      </section>
-      <section aria-hidden className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-center lg:px-12">
-        <h2 className="max-w-lg text-[3.2rem] leading-[1.02] font-semibold tracking-tight">
-          Write together.
-          <br />
-          <span className="text-gradient">Never lose a word.</span>
-        </h2>
-        <Scene />
-      </section>
+      </div>
     </main>
   );
 }

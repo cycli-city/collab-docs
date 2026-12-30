@@ -42,7 +42,7 @@ export function Field({
           onKeyUp={isPassword ? watchCaps : undefined}
           onBlur={() => setCapsLock(false)}
           className={cn(
-            "block h-11 w-full rounded-xl border bg-panel px-3.5 text-[15px] shadow-xs outline-none transition-all",
+            "block h-11 w-full rounded-none border bg-panel px-3.5 text-[15px] shadow-xs outline-none transition-all",
             "placeholder:text-ink-3 focus:border-accent focus:ring-4 focus:ring-accent/15",
             isPassword && "pr-11",
             error ? "border-bad" : "border-line-strong",

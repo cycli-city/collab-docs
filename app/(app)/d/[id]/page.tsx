@@ -5,6 +5,7 @@ import { Wordmark } from "@/components/brand";
 import { DocumentEditor } from "@/components/editor/document-editor";
 import { buttonClass } from "@/components/ui/button";
 import { getDb } from "@/lib/db/client";
+import { assistantEnabled } from "@/lib/server/assistant";
 import { getDocument } from "@/lib/server/documents";
 import { AppError } from "@/lib/server/errors";
 import { requireUser } from "@/lib/server/session";
@@ -31,7 +32,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
   const doc = await load(id);
   if (!doc) return <NoAccess />;
   // Keyed by id so moving between documents starts a fresh editor and autosave.
-  return <DocumentEditor key={doc.id} initial={doc} isNew={isNew === "1"} />;
+  return <DocumentEditor key={doc.id} initial={doc} isNew={isNew === "1"} assistant={assistantEnabled()} />;
 }
 
 /** Same page for "doesn't exist" and "not shared with you": a link reveals nothing either way. */

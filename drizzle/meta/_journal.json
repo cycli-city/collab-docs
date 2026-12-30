@@ -22,6 +22,13 @@
       "when": 1798625881186,
       "tag": "0002_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798627549103,
+      "tag": "0003_assistant_usage",
+      "breakpoints": true
     }
   ]
 }

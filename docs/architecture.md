@@ -60,6 +60,7 @@ flowchart LR
 | `comment_threads` | Document, the quoted words, resolved by and when | The id is chosen by the browser, so the anchor and the thread are created together |
 | `comments` | Thread, author, body | Deleting a thread's last comment deletes the thread |
 | `presence` | (document, user) → last check-in, viewing or editing | Rows older than 20 s are ignored |
+| `assistant_usage` | (user, day) → requests made | The per-person daily allowance |
 | `sign_in_failures` | Hash of email and IP, time | Throttles password guessing |
 
 Content is stored as **ProseMirror JSON in `jsonb`**, not HTML. It's what the editor works in, it
@@ -126,7 +127,21 @@ files can't bring anchors in, and Markdown exports leave them out.
 **Cost:** placing an anchor is an edit, so only people who can edit can comment. A separate
 *commenter* role would need anchors stored outside the content, mapped through every change.
 
-### 7. Postgres everywhere, without installing one
+### 7. The AI writing assistant suggests; people decide
+
+Rewrite (clearer, shorter, fix grammar) and summarise run on the server, through Groq. The key
+never reaches the browser. Nothing the model writes changes a document until the person accepts
+it, and they can edit the suggestion first. An accepted rewrite goes in as plain text through the
+normal save path, so it's validated, in history and undoable. Document text is treated as
+untrusted input: it's sent in a delimited block with an instruction to treat it as content. That
+was checked against the real API with a document that tries to give the model orders.
+Rewriting needs edit access, and anyone with access can summarise. Each person gets 20 requests a
+day. The free tier allows each model 100 requests a day, so the client falls back between three
+models when one is out of quota or overloaded. Without a key, the feature isn't shown.
+**Cost:** a rewrite replaces formatting in the selection with plain text (the dialog warns when
+the selection has any), and text leaves Margin for Groq when someone asks, so the dialog says so.
+
+### 8. Postgres everywhere, without installing one
 
 Production uses Neon. Local development and the integration tests use PGlite, Postgres compiled
 to WebAssembly, so `npm run dev` works on a fresh clone and every test file gets a clean,
@@ -134,14 +149,14 @@ migrated database in about a second. CI also runs the browser tests against a re
 service, so the production driver is tested too.
 **Cost:** two drivers behind one Drizzle interface. The browser tests in CI keep them honest.
 
-### 8. Next.js for both the UI and the API
+### 9. Next.js for both the UI and the API
 
 One deploy, one language, shared types between the API and the UI, and server components that
 read data without an extra round trip.
 **Cost:** the API is tied to Next.js routing. The services under `lib/server` aren't, so moving
 to a separate API would mean rewriting only the thin route handlers.
 
-### 9. Security defaults, not an afterthought
+### 10. Security defaults, not an afterthought
 
 scrypt, hashed session tokens, `SameSite=Lax` cookies plus an origin check on every write, a
 nonce-based Content Security Policy, no framing, and sign-in throttling keyed on email and IP
@@ -149,7 +164,7 @@ together, so a stranger can't lock someone out.
 **Cost:** a strict CSP means every page renders per request. Margin's pages are per person
 anyway.
 
-### 10. Accessibility checked by machine, then by hand
+### 11. Accessibility checked by machine, then by hand
 
 Radix primitives handle focus, Escape and screen-reader semantics for dialogs, menus and the
 toolbar. Toggles report `aria-pressed`, and save problems are announced. Axe runs on every

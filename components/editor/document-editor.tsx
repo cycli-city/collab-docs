@@ -12,6 +12,7 @@ import {
   MessageSquare,
   MoreHorizontal,
   Printer,
+  Sparkles,
   Trash2,
   UserPlus,
 } from "lucide-react";
@@ -36,6 +37,7 @@ import { can } from "@/lib/access-rules";
 import type { DocumentDetail } from "@/lib/server/documents";
 import type { PresenceSnapshot } from "@/lib/server/presence";
 
+import { AssistantDialog, type AssistantRequest, type RewriteMode } from "./assistant-dialog";
 import { CommentsPanel, type Draft } from "./comments-panel";
 import { ConflictBanner } from "./conflict-banner";
 import { HistoryDialog } from "./history-dialog";
@@ -51,7 +53,16 @@ import { usePresence } from "./use-presence";
 /** Counted as "editing" for others for this long after the last keystroke. */
 const EDITING_WINDOW_MS = 15_000;
 
-export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; isNew: boolean }) {
+export function DocumentEditor({
+  initial,
+  isNew,
+  assistant,
+}: {
+  initial: DocumentDetail;
+  isNew: boolean;
+  /** Whether the writing assistant is set up on this site. */
+  assistant: boolean;
+}) {
   const me = useUser();
   const router = useRouter();
   const canEdit = can(initial.role, "edit");
@@ -80,6 +91,12 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
   /** Clicks on highlighted text open their thread; a ref, because the editor is created once. */
   const onAnchorClick = useRef<(ids: string[]) => void>(() => {});
   const wide = useMediaQuery("(min-width: 1024px)");
+  /** An open assistant request, and the stretch of text a rewrite will replace. */
+  const [assist, setAssist] = useState<(AssistantRequest & { from?: number; to?: number }) | null>(null);
+  const assistRef = useRef(assist);
+  useEffect(() => {
+    assistRef.current = assist;
+  });
 
   const { autosave, state } = useAutosave(initial.id, initial);
 
@@ -159,8 +176,8 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
         titleRef.current?.setFromServer(snapshot.title, snapshot.updatedAt);
       }
       comments.sync(snapshot.comments);
-      // While a comment is being written its anchor is a position in this text; hold reloads.
-      if (draftRef.current) return;
+      // While a comment or a rewrite is in progress it refers to positions in this text; hold reloads.
+      if (draftRef.current || assistRef.current) return;
       if (snapshot.revision <= autosave.snapshot.revision || autosave.hasUnsavedChanges || reloading.current) return;
       reloading.current = true;
       try {
@@ -224,6 +241,57 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
     setDraft(null);
     setActiveThread(threadId);
     return true;
+  }
+
+  function startRewrite(mode: RewriteMode) {
+    if (!editor) return;
+    const { from, to, empty } = editor.state.selection;
+    const original = editor.state.doc.textBetween(from, to, "\n").trim();
+    if (empty || !original) {
+      toast("Select the text you want to rewrite first.");
+      return;
+    }
+    if (original.length > 4000) {
+      toast.error("Select 4,000 characters or fewer to rewrite.");
+      return;
+    }
+    let formatted = false;
+    editor.state.doc.nodesBetween(from, to, (node) => {
+      if (node.marks.length > 0) formatted = true;
+    });
+    setAssist({ kind: "rewrite", mode, original, formatted, from, to });
+  }
+
+  /** Puts the accepted suggestion in place of the selection, as plain text: an ordinary edit. */
+  function replaceSelection(text: string) {
+    const current = assistRef.current;
+    if (!editor || current?.from === undefined || current.to === undefined) return;
+    const nodes = text.split("\n").flatMap((line, i) => [
+      ...(i > 0 ? [{ type: "hardBreak" }] : []),
+      ...(line ? [{ type: "text", text: line }] : []),
+    ]);
+    editor.chain().focus().insertContentAt({ from: current.from, to: current.to }, nodes).run();
+    setAssist(null);
+    toast.success("Replaced. Undo with Ctrl/⌘+Z if you change your mind.");
+  }
+
+  function insertSummary(points: string[]) {
+    if (!editor) return;
+    editor
+      .chain()
+      .insertContentAt(0, [
+        { type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: "Summary" }] },
+        {
+          type: "bulletList",
+          content: points.map((point) => ({
+            type: "listItem",
+            content: [{ type: "paragraph", content: [{ type: "text", text: point }] }],
+          })),
+        },
+      ])
+      .run();
+    setAssist(null);
+    toast.success("Summary added at the top");
   }
 
   /** Scrolls the text to a thread's words and selects them. */
@@ -408,6 +476,11 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
               <MenuItem onSelect={() => setDialog("history")}>
                 <History aria-hidden /> Version history
               </MenuItem>
+              {assistant ? (
+                <MenuItem onSelect={() => setAssist({ kind: "summary" })}>
+                  <Sparkles aria-hidden /> Summarize with AI
+                </MenuItem>
+              ) : null}
               <MenuItem asChild>
                 <a href={`/api/documents/${initial.id}/export?format=md`} download>
                   <Download aria-hidden /> Download as Markdown
@@ -431,7 +504,11 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
         </div>
         {canEdit && editor ? (
           <div className="border-t border-line">
-            <EditorToolbar editor={editor} onComment={canComment ? startComment : undefined} />
+            <EditorToolbar
+              editor={editor}
+              onComment={canComment ? startComment : undefined}
+              onRewrite={assistant ? startRewrite : undefined}
+            />
           </div>
         ) : null}
       </header>
@@ -501,6 +578,15 @@ export function DocumentEditor({ initial, isNew }: { initial: DocumentDetail; is
         </Dialog>
       ) : null}
 
+      <AssistantDialog
+        request={assist}
+        documentId={initial.id}
+        canEdit={canEdit}
+        beforeSummary={() => autosave.flush()}
+        onReplace={replaceSelection}
+        onInsertSummary={insertSummary}
+        onClose={() => setAssist(null)}
+      />
       <ShareDialog
         open={dialog === "share"}
         onOpenChange={(open) => setDialog(open ? "share" : null)}

@@ -13,6 +13,7 @@ import {
   Quote,
   Redo2,
   RemoveFormatting,
+  Sparkles,
   Strikethrough,
   Underline,
   Undo2,
@@ -21,6 +22,7 @@ import { Popover, Toolbar as T } from "radix-ui";
 import { type FormEvent, type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/components/ui/menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/cn";
 import { isSafeHref } from "@/lib/editor/content";
@@ -44,7 +46,18 @@ type Block = "paragraph" | "h1" | "h2" | "h3";
  * The formatting toolbar. Radix Toolbar gives it one tab stop with arrow-key movement, and
  * toggles report their state as aria-pressed, so it reads correctly in a screen reader.
  */
-export function EditorToolbar({ editor, onComment }: { editor: Editor; onComment?: () => void }) {
+import { REWRITE_LABELS, type RewriteMode } from "./assistant-dialog";
+
+export function EditorToolbar({
+  editor,
+  onComment,
+  onRewrite,
+}: {
+  editor: Editor;
+  onComment?: () => void;
+  /** Present when the writing assistant is set up on this site. */
+  onRewrite?: (mode: RewriteMode) => void;
+}) {
   const shortcut = useShortcut();
   const state = useEditorState({
     editor,
@@ -165,6 +178,25 @@ export function EditorToolbar({ editor, onComment }: { editor: Editor; onComment
             <MessageSquarePlus />
           </Item>
         </>
+      ) : null}
+      {onRewrite ? (
+        <Menu>
+          <Tooltip label={state.empty ? "Select text to rewrite it with AI" : "Rewrite with AI"}>
+            <MenuTrigger asChild disabled={state.empty}>
+              <T.Button aria-label="Rewrite with AI" onMouseDown={keepEditorFocus} className={itemClass}>
+                <Sparkles />
+              </T.Button>
+            </MenuTrigger>
+          </Tooltip>
+          <MenuContent align="start">
+            <MenuLabel>Rewrite the selection</MenuLabel>
+            {(Object.keys(REWRITE_LABELS) as RewriteMode[]).map((mode) => (
+              <MenuItem key={mode} onSelect={() => onRewrite(mode)}>
+                {REWRITE_LABELS[mode]}
+              </MenuItem>
+            ))}
+          </MenuContent>
+        </Menu>
       ) : null}
     </T.Root>
   );

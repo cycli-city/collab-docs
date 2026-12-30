@@ -33,7 +33,11 @@ export default defineConfig({
           ? `npm run db:migrate && npm run db:seed && npm run build && npm run start -- -p ${PORT}`
           : `rm -rf .data/e2e && npm run build && npm run start -- -p ${PORT}`,
         url: `http://localhost:${PORT}/api/health`,
-        env: process.env.DATABASE_URL ? {} : { ALLOW_EMBEDDED_DB: "1", PGLITE_DIR: ".data/e2e" },
+        // The writing assistant answers from a predictable stand-in, so tests never call Groq.
+        env: {
+          ASSISTANT_PROVIDER: "fake",
+          ...(process.env.DATABASE_URL ? {} : { ALLOW_EMBEDDED_DB: "1", PGLITE_DIR: ".data/e2e" }),
+        },
         timeout: 240_000,
         reuseExistingServer: !process.env.CI,
       },

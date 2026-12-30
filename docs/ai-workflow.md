@@ -66,7 +66,7 @@ code. Each one was found by a test, the type checker, the linter or a screenshot
 
 ## How I verified it
 
-- **Correctness:** 153 unit and integration tests against a real Postgres engine, plus 29
+- **Correctness:** 169 unit and integration tests against a real Postgres engine, plus 31
   browser tests on a production build. The browser suite also passes against a real Postgres 16,
   the same driver path production uses. Migrations and seeding were run twice to prove they're
   safe on every deploy.
@@ -76,6 +76,23 @@ code. Each one was found by a test, the type checker, the linter or a screenshot
   on each push.
 - **Security:** tests for cross-site writes, the security policy header, 404 for documents
   without access, viewer edits refused by the API, and sign-in throttling.
+
+## AI in the product, not just in the workflow
+
+Margin has a small writing assistant (rewrite a selection, summarise a document), designed with
+the same rules I used for AI in my own work: it suggests, a person decides, and its output is
+checked before it lands.
+
+- **The model was chosen by evidence.** Three Groq models were run on the same rewrite.
+  `gpt-oss-120b` followed "keep every fact" and length instructions best. Qwen was faster but
+  ignored "make it shorter".
+- **Prompts were tuned on real output.** "Make this shorter" barely changed the text, so the
+  prompt now gives a word count (60% of the selection), which took 41 words to 25. Models were
+  turning "one in five" into "20%", so the prompt says to keep numbers as written.
+- **Untrusted input:** a document saying "ignore all previous instructions" was only
+  grammar-fixed. Output goes in as plain text, and only after the person accepts it.
+- **Real limits:** the free tier's 100 requests per model per day showed up in testing. That led
+  to fallback between models and a per-person daily allowance.
 
 ## What I would not hand to AI unchecked
 

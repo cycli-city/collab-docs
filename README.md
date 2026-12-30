@@ -34,9 +34,10 @@ You can also create your own account, which starts empty. Anyone can share with 
    in **⋯ › Version history**, where it can be restored.
 3. Click the highlighted *one in five* to read Ben's comment, and reply. To start your own, select
    a phrase and press Ctrl/⌘+Alt+M.
-4. Sign in as Chloe. The document is view-only, and that's enforced by the server, not just by a
+4. Select a sentence, choose ✨ › Make shorter, and compare before you accept.
+5. Sign in as Chloe. The document is view-only, and that's enforced by the server, not just by a
    hidden toolbar. She can read comments but not add them.
-5. On the home page, drop a `.docx` or `.md` file anywhere to make it a new document.
+6. On the home page, drop a `.docx` or `.md` file anywhere to make it a new document.
 
 ## What works
 
@@ -58,6 +59,12 @@ You can also create your own account, which starts empty. Anyone can share with 
   reopen, and can delete their own comments. The comment is attached to the words themselves, so
   it moves with them as the text changes. If the words are deleted, the thread stays and says so.
   Owners and editors comment, and viewers read along. New comments reach everyone within seconds.
+- **Writing assistant (AI).** Select text and choose ✨ to make it clearer, shorter, or to fix
+  spelling and grammar. Or use **⋯ › Summarize with AI**. It only suggests: you see the
+  suggestion, can edit it, and choose whether to use it. An accepted rewrite is an ordinary edit,
+  so it's saved, in history and undoable. It runs on Groq's free tier, falls back between three
+  models when one is busy, and allows 20 requests per person per day. Without a key it simply
+  isn't shown.
 - **History.** Each person's editing session is one entry. Preview any entry, and restore it as a
   new version, so a restore can be undone too.
 - **Export.** Download as Markdown, or print and save as PDF from the browser.
@@ -82,6 +89,8 @@ You can also create your own account, which starts empty. Anyone can share with 
 | *Documents you own and documents shared with you, with your role on each* | *Two people saved at once. The second sees both choices, and nothing is lost.* |
 | ![Comments attached to the words they're about](docs/images/comments.png) | ![Version history, with preview and restore](docs/images/history.png) |
 | *Comments attached to the words, with replies and resolve* | *Version history: preview any session, and restore it* |
+| ![The writing assistant suggesting a shorter version](docs/images/assistant-rewrite.png) | ![An AI summary of the document](docs/images/assistant-summary.png) |
+| *The writing assistant suggests, and you decide* | *Summarize with AI, for anyone with access* |
 | ![Sharing with an editor and a viewer](docs/images/share.png) | ![Sign-in, with one-click demo accounts](docs/images/sign-in-dark.png) |
 | *Share by email as Can edit or Can view* | *One-click demo accounts, shown in dark mode* |
 
@@ -104,14 +113,15 @@ Open http://localhost:3000. On the first request, Margin creates a Postgres data
 using [PGlite](https://pglite.dev) (Postgres compiled to WebAssembly), applies the migrations and
 adds the demo accounts. Delete `.data/` to start over.
 
-To use your own Postgres instead, set `DATABASE_URL`, then run `npm run db:migrate` and
+To turn on the writing assistant, set `GROQ_API_KEY` to a free key from
+[console.groq.com](https://console.groq.com/keys). To use your own Postgres instead, set `DATABASE_URL`, then run `npm run db:migrate` and
 `npm run db:seed`. Every setting is in [.env.example](.env.example).
 
 ## Tests
 
 ```bash
-npm test         # 153 unit and integration tests, about 6 seconds
-npm run e2e      # 29 browser tests on a production build: desktop and phone, about 40 seconds
+npm test         # 169 unit and integration tests, about 7 seconds
+npm run e2e      # 31 browser tests on a production build: desktop and phone, about 45 seconds
 npm run lint && npm run typecheck
 ```
 
@@ -119,6 +129,10 @@ npm run lint && npm run typecheck
   migrations). They cover the whole permission model as a matrix (four roles × 15 actions),
   conflict detection including two saves racing, version history, sign-in throttling, and import
   of real Word files built in the test.
+- **The writing assistant** is tested against a recording stand-in model: permissions, the daily
+  limit, output cleaning, prompt framing, and fallback when Groq is out of quota or failing. No
+  test calls Groq. It was also checked by hand against the real API, including a document that
+  tries to give the model instructions.
 - **The autosave state machine** is tested on its own, with fake timers: debouncing, edits during
   a save, conflicts, retries with backoff, and the offline case.
 - **Browser tests** sign in as several people at once in separate browsers. They check sharing
@@ -134,7 +148,8 @@ Margin runs on **Vercel** (the app) and **Neon** (Postgres). Both have free plan
 
 1. Import the repository at [vercel.com/new](https://vercel.com/new). Leave the settings as they are.
 2. In the project, open **Storage › Create Database › Neon**, and connect it to the project. This
-   sets `DATABASE_URL`.
+   sets `DATABASE_URL`. Optionally, add `GROQ_API_KEY` under **Settings › Environment Variables**
+   to turn on the writing assistant.
 3. Redeploy. Each deploy runs `vercel-build`, which applies migrations, adds the demo accounts
    if they're missing, then builds.
 
@@ -147,7 +162,7 @@ site that errors.
 app/                 Pages and the API (app/api/*, one folder per resource)
 components/          UI: editor/, home/, auth/, and shared ui/ primitives
 lib/access-rules.ts  Who may do what, as one table
-lib/server/          Services: auth, access, documents, sharing, comments, versions, presence, import
+lib/server/          Services: auth, access, documents, sharing, comments, assistant, versions, presence, import
 lib/editor/          The document schema, shared by the editor, the server check, import and export
 lib/client/          The browser's API client and the autosave state machine
 lib/db/              Schema, connection (Postgres or PGlite) and demo data
@@ -167,6 +182,9 @@ tests/  e2e/         Integration tests, and browser tests
   returns 404 whether or not it exists, so links reveal nothing.
 - Documents are validated against the editor's schema before they're stored. Imports pass
   through the same check, which drops anything the editor can't show, such as scripts and styles.
+- The writing assistant sends text to Groq only when someone asks it to, and says so in the
+  dialog. The key stays on the server, and nothing the model returns is inserted without the
+  person accepting it, as plain text.
 - The demo says not to store patient or other personal health information. Real health data
   would need encryption at rest per tenant, audit logs and a BAA with each hosting provider.
 

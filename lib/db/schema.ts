@@ -152,6 +152,19 @@ export const comments = pgTable(
   (t) => [index().on(t.threadId, t.createdAt)],
 );
 
+/** Writing-assistant requests per person per day, so a public demo can't drain the quota. */
+export const assistantUsage = pgTable(
+  "assistant_usage",
+  {
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    day: text().notNull(),
+    count: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+
 export const presenceMode = pgEnum("presence_mode", ["viewing", "editing"]);
 
 export const presence = pgTable(

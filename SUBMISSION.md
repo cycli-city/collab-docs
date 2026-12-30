@@ -33,7 +33,7 @@ Ben in a private window. You can also create a fresh account on the sign-up page
 | This file | SUBMISSION.md |
 | Walkthrough video link | [VIDEO_URL.txt](VIDEO_URL.txt) |
 | Screenshots | [docs/images/](docs/images) |
-| Automated tests | `tests/` (153 unit and integration tests), `e2e/` (29 browser tests) |
+| Automated tests | `tests/` (169 unit and integration tests), `e2e/` (31 browser tests) |
 | CI | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
 
 ## Requirements, and where they're met
@@ -48,7 +48,7 @@ Ben in a private window. You can also create a fresh account on the sign-up page
 | Setup and run instructions | Done | `npm install && npm run dev`, with no database to install |
 | A working deployment | Done | See the live product link above |
 | Validation and error handling | Done | zod on every input, the schema check on every save, clear messages throughout, retries when offline |
-| At least one meaningful automated test | Done | 182 in all, including the full permission matrix and multi-person browser tests |
+| At least one meaningful automated test | Done | 200 in all, including the full permission matrix and multi-person browser tests |
 | Architecture note | Done | [docs/architecture.md](docs/architecture.md) |
 | AI workflow note | Done | [docs/ai-workflow.md](docs/ai-workflow.md) |
 
@@ -61,6 +61,11 @@ Ben in a private window. You can also create a fresh account on the sign-up page
 | Version history | One entry per editing session, with preview and restore. A restore can itself be undone. |
 | Export to PDF or Markdown | Markdown download, and print or save as PDF |
 | Role-based permissions | Owner, editor and viewer, all checked on the server |
+
+**Beyond the brief: an AI writing assistant** (it's an AI-native role). Rewrite a selection, or
+summarise a document, on Groq's free tier. It only suggests, and the person accepts, edits or
+discards. Each person gets a daily allowance, and requests fall back between models when one is
+busy. See [decision 7](docs/architecture.md#7-the-ai-writing-assistant-suggests-people-decide).
 
 ## What's incomplete or left out
 

@@ -5,7 +5,7 @@
   "type": "module",
   "description": "A small collaborative document editor: rich text, file import, sharing with roles, version history.",
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "next dev",

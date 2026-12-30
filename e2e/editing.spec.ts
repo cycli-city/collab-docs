@@ -117,3 +117,17 @@ test("links can only point to web or email addresses", async ({ page }) => {
   await href.press("Enter");
   await expect(editorOf(page).getByRole("link", { name: "Read the brief" })).toHaveAttribute("href", "https://example.com/brief");
 });
+
+test("focus mode hides everything but the words, and Esc brings it back", async ({ page }) => {
+  await signUpNew(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "New document" }).click();
+  await page.getByRole("textbox", { name: "Document title" }).press("Enter");
+  await page.keyboard.type("Only the words.");
+  await page.keyboard.press("ControlOrMeta+.");
+  await expect(page.getByRole("button", { name: "Leave focus mode" })).toBeVisible();
+  await expect(page.getByRole("toolbar", { name: "Formatting", exact: true })).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("toolbar", { name: "Formatting", exact: true })).toBeVisible();
+  await expectSaved(page);
+});

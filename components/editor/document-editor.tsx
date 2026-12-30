@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   Download,
   Eye,
+  EyeOff,
   History,
   LogOut,
   MessageSquare,
@@ -36,6 +37,7 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/compo
 import { Tooltip } from "@/components/ui/tooltip";
 import { useUser } from "@/components/user-context";
 import { api, ApiError, redirectToSignIn } from "@/lib/client/api";
+import { cn } from "@/lib/cn";
 import type { DocContent } from "@/lib/editor/content";
 import { documentExtensions } from "@/lib/editor/extensions";
 import { clockTime, plural } from "@/lib/format";
@@ -99,6 +101,9 @@ export function DocumentEditor({
   const wide = useMediaQuery("(min-width: 1024px)");
   const theme = useTheme();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  /** Focus mode: only the words. Ctrl/Cmd+. or the palette toggles it; Esc leaves. */
+  const [focus, setFocus] = useState(false);
+  const progress = useScrollProgress();
   /** An open assistant request, and the stretch of text a rewrite will replace. */
   const [assist, setAssist] = useState<(AssistantRequest & { from?: number; to?: number }) | null>(null);
   const assistRef = useRef(assist);
@@ -343,6 +348,15 @@ export function DocumentEditor({
   // Ctrl/Cmd+S saves now instead of opening the browser's "save page" dialog.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === ".") {
+        e.preventDefault();
+        setFocus((v) => !v);
+        return;
+      }
+      if (e.key === "Escape" && focus && !document.querySelector("[role=dialog]")) {
+        setFocus(false);
+        return;
+      }
       if ((e.metaKey || e.ctrlKey) && e.altKey && e.code === "KeyM") {
         e.preventDefault();
         startComment();
@@ -358,7 +372,7 @@ export function DocumentEditor({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [autosave, canEdit, startComment]);
+  }, [autosave, canEdit, startComment, focus]);
 
   // Losing edit access mid-session (the owner changed the role) makes the editor read-only.
   useEffect(() => {
@@ -410,6 +424,7 @@ export function DocumentEditor({
               run: () => startRewrite(mode),
             }))
           : []),
+        { id: "focus", label: focus ? "Leave focus mode" : "Focus mode: just the words", icon: <Eye />, hint: "Ctrl/⌘ .", run: () => setFocus((v) => !v) },
         { id: "md", label: "Download as Markdown", icon: <Download />, run: () => downloadMarkdown(initial.id) },
         { id: "print", label: "Print or save as PDF", icon: <Printer />, run: () => window.print() },
       ],
@@ -463,7 +478,20 @@ export function DocumentEditor({
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
-      <header className="glass sticky top-0 z-30 border-b border-line" data-print="hide">
+      <header
+        className={cn(
+          "glass sticky top-0 z-30 border-b border-line transition-[transform,opacity] duration-300",
+          focus && "pointer-events-none -translate-y-full opacity-0",
+        )}
+        data-print="hide"
+        aria-hidden={focus || undefined}
+      >
+        {/* How far through the document you are. */}
+        <span
+          aria-hidden
+          className="bg-accent-gradient absolute bottom-0 left-0 h-0.5 origin-left transition-transform duration-150"
+          style={{ width: "100%", transform: `scaleX(${progress})` }}
+        />
         <div className="flex h-14 items-center gap-2 px-2 sm:gap-3 sm:px-4">
           <Tooltip label="All documents">
             <Link
@@ -562,7 +590,17 @@ export function DocumentEditor({
       </header>
 
       <style>{highlightCss(comments.threads ?? [], activeThread)}</style>
-      <main id="main" className="aurora flex flex-1 gap-6 px-2 py-4 sm:px-6 sm:py-10">
+      {focus ? (
+        <button
+          type="button"
+          onClick={() => setFocus(false)}
+          className="animate-pop glass fixed top-4 right-4 z-40 inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-2 text-[13px] text-ink-2 shadow-lg hover:text-ink"
+          data-print="hide"
+        >
+          <EyeOff aria-hidden className="size-4" /> Leave focus mode
+        </button>
+      ) : null}
+      <main id="main" className={cn("aurora flex flex-1 gap-6 px-2 py-4 sm:px-6 sm:py-10", focus && "-mt-28 sm:pt-20")}>
         <div className="mx-auto w-full max-w-[52rem] min-w-0">
           {canEdit ? (
             <div className="mb-3 flex justify-end md:hidden" data-print="hide">
@@ -775,6 +813,25 @@ function anchorRange(doc: PMNode, threadId: string): { from: number; to: number 
 /** Keeps the previous array when nothing changed, so React skips a render. */
 function sameList(prev: string[], next: string[]): string[] {
   return prev.length === next.length && prev.every((id, i) => id === next[i]) ? prev : next;
+}
+
+/** 0 at the top of the page, 1 at the bottom. */
+function useScrollProgress(): number {
+  return useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("scroll", onChange, { passive: true });
+      window.addEventListener("resize", onChange);
+      return () => {
+        window.removeEventListener("scroll", onChange);
+        window.removeEventListener("resize", onChange);
+      };
+    },
+    () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    },
+    () => 0,
+  );
 }
 
 function useMediaQuery(query: string): boolean {

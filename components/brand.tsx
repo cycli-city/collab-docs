@@ -21,7 +21,7 @@ export function Mark({ className }: { className?: string }) {
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 text-[17px] font-semibold tracking-tight", className)}>
+    <span className={cn("relative inline-flex items-center gap-2 text-[17px] font-semibold tracking-tight text-ink", className)}>
       <Mark />
       Margin
     </span>

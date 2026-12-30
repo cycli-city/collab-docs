@@ -9,7 +9,7 @@ else's save.
 **[Live demo](https://margin-docs-one.vercel.app)** · [Architecture and decisions](docs/architecture.md) ·
 [AI workflow](docs/ai-workflow.md) · [What's in this submission](SUBMISSION.md)
 
-![The editor, with a collaborator present](docs/images/editor.png)
+![Margin's landing page: "write together. lose nothing."](docs/images/landing-dark.png)
 
 ## Try it
 
@@ -85,8 +85,10 @@ You can also create your own account, which starts empty. Anyone can share with 
 
 | | |
 |---|---|
-| ![Owned and shared documents, with roles](docs/images/home.png) | ![A save conflict: the person chooses, nothing is overwritten](docs/images/conflict.png) |
-| *Documents you own and documents shared with you, with your role on each* | *Two people saved at once. The second sees both choices, and nothing is lost.* |
+| ![Your desk: documents as sheets, with who's on each and what's waiting](docs/images/home.png) | ![The editor, with a collaborator present](docs/images/editor.png) |
+| *Your desk: documents as sheets, with who's on each and what's waiting* | *The editor: floating toolbar, presence, comments and ⌘K* |
+| ![The landing page in light mode](docs/images/landing-light.png) | ![A save conflict: the person chooses, nothing is overwritten](docs/images/conflict.png) |
+| *The landing page, in light mode with the Signal accent* | *Two people saved at once. The second sees both choices, and nothing is lost.* |
 | ![Comments attached to the words they're about](docs/images/comments.png) | ![Version history, with preview and restore](docs/images/history.png) |
 | *Comments attached to the words, with replies and resolve* | *Version history: preview any session, and restore it* |
 | ![The writing assistant suggesting a shorter version](docs/images/assistant-rewrite.png) | ![An AI summary of the document](docs/images/assistant-summary.png) |

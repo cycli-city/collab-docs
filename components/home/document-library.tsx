@@ -206,7 +206,7 @@ function DocumentRow({ doc }: { doc: DocumentSummary }) {
       <div className="min-w-0 flex-1">
         <Link
           href={`/d/${doc.id}`}
-          className="block truncate font-medium outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:rounded-sm focus-visible:after:outline-2 focus-visible:after:outline-accent"
+          className="line-clamp-2 font-medium outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:rounded-sm focus-visible:after:outline-2 focus-visible:after:outline-accent sm:line-clamp-1"
         >
           {doc.title}
         </Link>
@@ -220,9 +220,12 @@ function DocumentRow({ doc }: { doc: DocumentSummary }) {
           </span>
         ) : null}
       </div>
-      <div className="flex w-[5.5rem] shrink-0 justify-end">
-        <RoleBadge role={doc.role} />
-      </div>
+      {/* The section heading already says "owned"; a badge is only worth its space where roles vary. */}
+      {!isOwner ? (
+        <div className="flex shrink-0 justify-end sm:w-[5.5rem]">
+          <RoleBadge role={doc.role} />
+        </div>
+      ) : null}
       <p className="hidden w-40 shrink-0 text-right text-[13px] text-ink-3 lg:block">
         <RelativeTime iso={doc.updatedAt} />
         {editedBy ? <span className="block truncate">by {editedBy}</span> : null}

@@ -28,7 +28,8 @@ export function Avatar({
         ring && "ring-2 ring-panel",
         className,
       )}
-      style={{ backgroundColor: avatarColor(id) }}
+      style={{ backgroundColor: avatarColor(name) }}
+      data-person={id}
     >
       {initials(name)}
     </span>

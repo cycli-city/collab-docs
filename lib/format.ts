@@ -39,12 +39,23 @@ export function initials(name: string): string {
   return letters.filter(Boolean).join("").toUpperCase() || "?";
 }
 
-/** Six colours that all keep white initials readable (contrast of 4.5 or more). */
-const AVATAR_COLORS = ["#0d6b62", "#3a56c9", "#7d3fb8", "#b3401a", "#a61f5a", "#4a6b12"];
+/**
+ * Seven colours that all keep white initials readable (contrast of 4.5 or more). Seven, a
+ * prime, so `hash % 7` depends on every bit of the hash rather than only the lowest few.
+ */
+const AVATAR_COLORS = ["#0d6b62", "#3a56c9", "#7d3fb8", "#b3401a", "#a61f5a", "#4a6b12", "#8a4b0f"];
 
-export function avatarColor(seed: string): string {
-  let hash = 0;
-  for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+/**
+ * A person's colour, from their name, so it is the same on every screen and every deployment.
+ * FNV-1a spreads similar names apart better than a simple multiply-and-add.
+ * (`^` yields a signed number in JavaScript, so each step is brought back to unsigned.)
+ */
+export function avatarColor(name: string): string {
+  let hash = 0x811c9dc5;
+  for (const char of name.trim().toLowerCase()) {
+    hash = (hash ^ char.codePointAt(0)!) >>> 0;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
   return AVATAR_COLORS[hash % AVATAR_COLORS.length]!;
 }
 

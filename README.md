@@ -123,7 +123,7 @@ To turn on the writing assistant, set `GROQ_API_KEY` to a free key from
 
 ```bash
 npm test         # 169 unit and integration tests, about 7 seconds
-npm run e2e      # 31 browser tests on a production build: desktop and phone, about 45 seconds
+npm run e2e      # 32 browser tests on a production build: desktop and phone, about 45 seconds
 npm run lint && npm run typecheck
 ```
 

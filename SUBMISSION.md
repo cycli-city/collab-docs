@@ -33,7 +33,7 @@ Ben in a private window. You can also create a fresh account on the sign-up page
 | This file | SUBMISSION.md |
 | Walkthrough video link | [VIDEO_URL.txt](VIDEO_URL.txt) |
 | Screenshots | [docs/images/](docs/images) |
-| Automated tests | `tests/` (169 unit and integration tests), `e2e/` (31 browser tests) |
+| Automated tests | `tests/` (169 unit and integration tests), `e2e/` (32 browser tests) |
 | CI | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
 
 ## Requirements, and where they're met
@@ -48,7 +48,7 @@ Ben in a private window. You can also create a fresh account on the sign-up page
 | Setup and run instructions | Done | `npm install && npm run dev`, with no database to install |
 | A working deployment | Done | See the live product link above |
 | Validation and error handling | Done | zod on every input, the schema check on every save, clear messages throughout, retries when offline |
-| At least one meaningful automated test | Done | 200 in all, including the full permission matrix and multi-person browser tests |
+| At least one meaningful automated test | Done | 201 in all, including the full permission matrix and multi-person browser tests |
 | Architecture note | Done | [docs/architecture.md](docs/architecture.md) |
 | AI workflow note | Done | [docs/ai-workflow.md](docs/ai-workflow.md) |
 

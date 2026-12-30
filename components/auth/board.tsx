@@ -3,7 +3,7 @@
 import { type PointerEvent, type ReactNode, useRef } from "react";
 
 /** The sign-in board. Its edge lights up where the pointer is, so it feels like a physical panel. */
-export function Board({ children }: { children: ReactNode }) {
+export function Board({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const el = ref.current;
@@ -18,7 +18,7 @@ export function Board({ children }: { children: ReactNode }) {
       ref={ref}
       onPointerMove={move}
       onPointerLeave={() => ref.current?.style.setProperty("--glow", "0.55")}
-      className="board mt-10 w-full max-w-md"
+      className={`board mt-8 w-full ${wide ? "max-w-4xl" : "max-w-md"}`}
     >
       <span aria-hidden className="board-tick -top-px -left-px border-t-2 border-l-2" />
       <span aria-hidden className="board-tick -top-px -right-px border-t-2 border-r-2" />

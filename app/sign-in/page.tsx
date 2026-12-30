@@ -20,7 +20,7 @@ export default async function SignInPage({
   const { next, expired } = await searchParams;
   if (await currentUser()) redirect(safeNext(next));
   return (
-    <AuthShell>
+    <AuthShell wide>
       <SignInForm next={next} expired={expired === "1"} demo={await demoAccounts()} />
     </AuthShell>
   );

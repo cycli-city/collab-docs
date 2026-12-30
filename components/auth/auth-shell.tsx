@@ -10,7 +10,7 @@ import { Board } from "./board";
  * Sign-in and sign-up, centred like a product page: quiet labels in the corners, one light
  * line, the form, and the version-history bar dissolving into the foot of the page.
  */
-export function AuthShell({ children }: { children: ReactNode }) {
+export function AuthShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
     <main id="main" className="aurora relative flex min-h-dvh flex-col overflow-x-clip">
       <div className="shell flex items-start justify-between gap-6 pt-6">
@@ -29,19 +29,19 @@ export function AuthShell({ children }: { children: ReactNode }) {
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center px-5 py-10">
+      <div className="flex flex-1 flex-col items-center justify-center px-5 py-6">
         <p aria-hidden className="inline-flex items-center gap-2 font-mono text-sm text-ink-2">
           <span className="inline-flex size-6 items-center justify-center rounded border border-line-strong text-[10px]">M</span>
           margin
         </p>
         <p
           aria-hidden
-          className="mt-5 text-center text-[2.6rem] leading-[0.92] font-black tracking-[-0.045em] lowercase sm:text-6xl lg:text-7xl xl:text-[5.5rem]"
+          className="mt-5 text-center text-[2.6rem] leading-[0.92] font-black tracking-[-0.045em] lowercase sm:text-6xl lg:text-7xl"
         >
           write together.
           <br className="sm:hidden" /> <span className="text-accent-ink">lose nothing.</span>
         </p>
-        <Board>{children}</Board>
+        <Board wide={wide}>{children}</Board>
       </div>
 
       <div className="shell pb-6">

@@ -8,7 +8,17 @@ import { Pool } from "pg";
 
 import { MIGRATIONS_FOLDER } from "@/lib/db/client";
 
-const url = process.env.DATABASE_URL;
+// Neon's Vercel integration sets both. Migrations take the direct connection, because a
+// transaction-mode pooler can break schema changes; the app itself uses the pooled one.
+const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
+if (!url && process.env.VERCEL) {
+  // Fail the deploy now, rather than ship a site whose every page errors.
+  console.error(
+    "No database: DATABASE_URL is not set. In the Vercel project, open Storage, create a Neon " +
+      "Postgres database, connect it to this project, then redeploy.",
+  );
+  process.exit(1);
+}
 if (!url) {
   console.log("DATABASE_URL is not set; the embedded database migrates itself on first use.");
   process.exit(0);
